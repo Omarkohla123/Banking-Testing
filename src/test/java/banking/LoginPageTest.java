@@ -1,0 +1,75 @@
+package banking;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.support.ui.Select;
+
+import java.io.File;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class LoginPageTest {
+    private WebDriver driver;
+
+    @BeforeEach
+    void open() {
+        driver = new ChromeDriver();
+        driver.get(new File("web/login.html").toURI().toString());
+    }
+
+    @AfterEach
+    void close() {
+        driver.quit();
+    }
+
+    private void fill(String id, String pw, String role) {
+        driver.findElement(By.id("clientId")).sendKeys(id);
+        driver.findElement(By.id("password")).sendKeys(pw);
+        if (!role.isEmpty()) {
+            new Select(driver.findElement(By.id("role"))).selectByValue(role);
+        }
+        driver.findElement(By.id("loginBtn")).click();
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "'', abcd, client, Client ID cannot be blank.",
+            "ACC-123, abcd, client, Invalid format. Expected format: ACC-XXXX.",
+            "ACC-12345, abcd, client, Invalid format. Expected format: ACC-XXXX.",
+            "acc-1001, abcd, client, Invalid format. Expected format: ACC-XXXX.",
+            "ACC-1001, ab1, client, Password must be at least 4 characters long.",
+            "ACC-1001, abcdefghi, client, Password cannot exceed 8 characters.",
+            "ACC-1001, ab!d, client, Password must contain alphanumeric characters only.",
+            "ACC-1001, abcd, '', Please select a user role."
+    })
+    void showsExpectedError(String id, String pw, String role, String expected) {
+        fill(id, pw, role);
+        assertEquals(expected, driver.findElement(By.id("error")).getText());
+    }
+
+    @Test void passwordOfFourCharactersIsAccepted() {
+        fill("ACC-1001", "ab12", "client");
+        assertTrue(driver.getCurrentUrl().endsWith("dashboard.html"));
+    }
+
+    @Test void passwordOfEightCharactersIsAccepted() {
+        fill("ACC-1001", "abcd1234", "client");
+        assertTrue(driver.getCurrentUrl().endsWith("dashboard.html"));
+    }
+
+    @Test void clientRoutesToDashboard() {
+        fill("ACC-1001", "ab12", "client");
+        assertTrue(driver.getCurrentUrl().endsWith("dashboard.html"));
+    }
+
+    @Test void adminRoutesToAdminPage() {
+        fill("ACC-1001", "ab12", "admin");
+        assertTrue(driver.getCurrentUrl().endsWith("admin.html"));
+    }
+}

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Bank Login</title>
+    <style>
+        body{font-family:Arial,sans-serif;max-width:340px;margin:60px auto}
+        label{display:block;margin-top:12px}
+        input,select,button{width:100%;padding:8px;margin-top:4px;box-sizing:border-box}
+        #error{color:#c00;margin-top:12px;min-height:20px}
+    </style>
+</head>
+<body>
+<h2>Bank Login</h2>
+<label for="clientId">Client ID</label>
+<input id="clientId" type="text">
+<label for="password">Password / PIN</label>
+<input id="password" type="password">
+<label for="role">Role</label>
+<select id="role">
+    <option value="">-- Select role --</option>
+    <option value="client">Client</option>
+    <option value="admin">Administrator</option>
+</select>
+<button id="loginBtn" type="button">Login</button>
+<div id="error"></div>
+<script>
+    function validate() {
+      var id = document.getElementById('clientId').value;
+      var pw = document.getElementById('password').value;
+      var role = document.getElementById('role').value;
+      if (id === '') return 'Client ID cannot be blank.';
+      if (!/^ACC-\d{4}$/.test(id)) return 'Invalid format. Expected format: ACC-XXXX.';
+      if (pw.length < 4) return 'Password must be at least 4 characters long.';
+      if (pw.length > 8) return 'Password cannot exceed 8 characters.';
+      if (!/^[A-Za-z0-9]+$/.test(pw)) return 'Password must contain alphanumeric characters only.';
+      if (role === '') return 'Please select a user role.';
+      return '';
+    }
+    document.getElementById('loginBtn').addEventListener('click', function () {
+      var msg = validate();
+      document.getElementById('error').textContent = msg;
+      if (msg === '') {
+        window.location.href = document.getElementById('role').value === 'admin' ? 'admin.html' : 'dashboard.html';
+      }
+    });
+</script>
+</body>
+</html>
