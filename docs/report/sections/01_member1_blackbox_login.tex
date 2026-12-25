@@ -1,27 +1,191 @@
 \section{Black-Box Testing, Task 1 \& Login Page (Member 1)}
 \label{sec:member1}
 
+This section derives test cases from the expected behaviour of the system, using Equivalence Partitioning (EP) and Boundary Value Analysis (BVA). It covers the account operations and the login page.
+
 \subsection{Task 1: Original JUnit Test Suite (\texttt{AccountTest})}
 
-\todo{Member 1: Paste the summary table for all 19 tests in \texttt{AccountTest.java} (ID, Input, Precondition, Expected Result, Actual Result) and note the 2 specification failures reproduced in \texttt{AccountSpecDefectTest.java}.}
+\texttt{AccountTest} contains 19 tests: 7 for \texttt{deposit()}, 9 for \texttt{withdraw()} and 3 for \texttt{transfer()}. Each test starts from a fresh account. All 19 passed when run with JUnit~5.10.1 on OpenJDK~21. In the tables, a precondition such as ``Verified, 1000'' gives the account status and opening balance.
 
 \begin{table}[H]
-  \centering
-  \caption{Task 1 test cases for \texttt{Account.deposit()} and \texttt{Account.withdraw()}.}
-  \begin{tabular}{@{} l p{3.2cm} p{2.8cm} p{3.4cm} l @{}}
-    \toprule
-    \textbf{ID} & \textbf{Input} & \textbf{Precondition} & \textbf{Expected Result} & \textbf{Actual} \\
-    \midrule
-    BB01 & \textit{[e.g., deposit(200)]} & \textit{[Verified, 1000]} & \textit{[true, bal 1200]} & \textit{[Pass]} \\
-    BB02 & \textit{[...]} & \textit{[...]} & \textit{[...]} & \textit{[...]} \\
-    \bottomrule
-  \end{tabular}
+    \centering\small
+    \caption{Task 1 test cases for \texttt{Account.deposit()}.}
+    \label{tab:m1-deposit}
+    \begin{tabular}{@{} l p{3.2cm} p{2.8cm} p{4.0cm} l @{}}
+        \toprule
+        \textbf{ID} & \textbf{Input} & \textbf{Precondition} & \textbf{Expected result} & \textbf{Actual} \\
+        \midrule
+        BB01 & \texttt{deposit(200)} & Verified, 1000 & true; balance 1200 & Pass \\
+        BB02 & \texttt{deposit(-1)} & Verified, 1000 & false; balance 1000 & Pass \\
+        BB03 & \texttt{deposit(0)} & Verified, 1000 & false; balance 1000 & Pass \\
+        BB04 & \texttt{deposit(-100)} & Verified, 1000 & false; balance 1000 & Pass \\
+        BB05 & \texttt{deposit(0.01)} & Verified, 1000 & true; balance 1000.01 & Pass \\
+        BB06 & \texttt{deposit(100)} & Closed, 1000 & false; balance 1000 & Pass \\
+        BB07 & \texttt{deposit(100)} & Suspended, 1000 & true; balance 1100 & Pass \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[H]
+    \centering\small
+    \caption{Task 1 test cases for \texttt{Account.withdraw()}.}
+    \label{tab:m1-withdraw}
+    \begin{tabular}{@{} l p{3.2cm} p{2.8cm} p{4.0cm} l @{}}
+        \toprule
+        \textbf{ID} & \textbf{Input} & \textbf{Precondition} & \textbf{Expected result} & \textbf{Actual} \\
+        \midrule
+        BB08 & \texttt{withdraw(300)} & Verified, 1000 & true; balance 700 & Pass \\
+        BB09 & \texttt{withdraw(1500)} & Verified, 1000 & false; balance 1000 & Pass \\
+        BB10 & \texttt{withdraw(1000)} & Verified, 1000 & true; balance 0 & Pass \\
+        BB11 & \texttt{withdraw(1000.01)} & Verified, 1000 & false; balance 1000 & Pass \\
+        BB12 & \texttt{withdraw(999.99)} & Verified, 1000 & true; balance 0.01 & Pass \\
+        BB13 & \texttt{withdraw(100)} & Suspended, 1000 & false; balance 1000 & Pass \\
+        BB14 & \texttt{withdraw(100)} & Closed, 1000 & false; balance 1000 & Pass \\
+        BB15 & \texttt{withdraw(0)} & Verified, 1000 & false; balance 1000 & Pass \\
+        BB16 & \texttt{withdraw(-50)} & Verified, 1000 & false; balance 1000 & Pass \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[H]
+    \centering\small
+    \caption{Task 1 test cases for \texttt{Account.transfer()}.}
+    \label{tab:m1-transfer}
+    \begin{tabular}{@{} l p{3.2cm} p{2.8cm} p{4.0cm} l @{}}
+        \toprule
+        \textbf{ID} & \textbf{Input} & \textbf{Precondition} & \textbf{Expected result} & \textbf{Actual} \\
+        \midrule
+        BB17 & \texttt{transfer(999.99)} & Verified, 1000; target 0; limit 1000 & true; source 0.01, target 999.99 & Pass \\
+        BB18 & \texttt{transfer(1000)} & Verified, 1000; target 0; limit 1000 & true; source 0, target 1000 & Pass \\
+        BB19 & \texttt{transfer(1000.01)} & Verified, 5000; target 0; limit 1000 & false; source 5000, target 0 & Pass \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsubsection{Specification Checks (\texttt{AccountSpecDefectTest})}
+
+The specification states that Unverified accounts cannot deposit or withdraw. Two tests were written to expose violations of this rule. In the code tested here, \textbf{neither failure reproduces}: both methods now reject Unverified accounts, so both tests pass.
+
+\begin{table}[H]
+    \centering\small
+    \caption{Specification checks for Unverified accounts.}
+    \label{tab:m1-spec}
+    \begin{tabular}{@{} l p{3.2cm} p{2.8cm} p{4.0cm} l @{}}
+        \toprule
+        \textbf{ID} & \textbf{Input} & \textbf{Precondition} & \textbf{Expected result} & \textbf{Actual} \\
+        \midrule
+        SD01 & \texttt{deposit(100)} & Unverified, 1000 & false & Pass \\
+        SD02 & \texttt{withdraw(100)} & Unverified, 1000 & false & Pass \\
+        \bottomrule
+    \end{tabular}
 \end{table}
 
 \subsection{Section A: Equivalence Partitioning \& Boundary Value Analysis}
 
-\todo{Member 1: Add the EP table (invalid/valid amounts, Closed, Suspended, Unverified) and BVA table (deposit: $-1$, $0$, $0.01$; withdraw: balance$-0.01$, balance, balance$+0.01$; transfer: $999.99$, $1000.00$, $1000.01$).}
+\subsubsection{Equivalence Partitions}
+
+Inputs are grouped into classes that the system is expected to treat alike, and at least one representative of each class is tested.
+
+\begin{table}[H]
+    \centering\small
+    \caption{Equivalence partitions for amount and account status.}
+    \label{tab:m1-ep}
+    \begin{tabular}{@{} l p{3.4cm} l p{4.0cm} p{2.4cm} @{}}
+        \toprule
+        \textbf{EP} & \textbf{Partition} & \textbf{Class} & \textbf{Expected behaviour} & \textbf{Tests} \\
+        \midrule
+        EP1 & Positive amount within balance and limit & Valid & Operation accepted & BB01, BB08, BB17 \\
+        EP2 & Zero or negative amount & Invalid & Deposit or withdrawal rejected & BB02--04, BB15--16 \\
+        EP3 & Withdrawal above balance & Invalid & Withdrawal rejected & BB09, BB11 \\
+        EP4 & Transfer above limit & Invalid & Transfer rejected & BB19 \\
+        EP5 & Verified account & Valid & All operations permitted & BB01, BB08, BB17 \\
+        EP6 & Suspended account, deposit & Valid & Deposit permitted & BB07 \\
+        EP7 & Suspended account, withdrawal & Invalid & Withdrawal rejected & BB13 \\
+        EP8 & Closed account & Invalid & Deposit and withdrawal rejected & BB06, BB14 \\
+        EP9 & Unverified account & Invalid & Deposit and withdrawal rejected & SD01--02 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsubsection{Boundary Values}
+
+\begin{table}[H]
+    \centering\small
+    \caption{Boundary value analysis.}
+    \label{tab:m1-bva}
+    \begin{tabular}{@{} l l l l l @{}}
+        \toprule
+        \textbf{Operation} & \textbf{Boundary} & \textbf{Value} & \textbf{Expected} & \textbf{Test} \\
+        \midrule
+        Deposit & Zero & $-1$ & Rejected & BB02 \\
+        &  & $0$ & Rejected & BB03 \\
+        &  & $0.01$ & Accepted & BB05 \\
+        Withdraw & Balance (1000) & $999.99$ & Accepted & BB12 \\
+        &  & $1000.00$ & Accepted & BB10 \\
+        &  & $1000.01$ & Rejected & BB11 \\
+        Transfer & Limit (1000) & $999.99$ & Accepted & BB17 \\
+        &  & $1000.00$ & Accepted & BB18 \\
+        &  & $1000.01$ & Rejected & BB19 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+In BB19 the source balance is 5000, so the rejection is caused by the limit and not by insufficient funds.
+
+\paragraph{Coverage limits.} \texttt{AccountTest} does not test a transfer from a Suspended, Closed or Unverified account, or a non-finite amount (NaN, infinity). It tests withdrawal of 0 but not of 0.01.
 
 \subsection{UI Testing: Login \& Role Selection Page (\texttt{web/login.html})}
 
-\todo{Member 1: Summarize \texttt{LoginPageTest.java} test cases (Client ID, Password/PIN, Role selection, routing), list any UI bugs found, and attach screenshots in \texttt{docs/report/figures/}.}
+\texttt{LoginPageTest} uses Selenium with headless Chrome. It defines 13 cases: 9 input errors and 4 successful logins. The expected rules are a Client ID in the form \texttt{ACC-XXXX}, a password of 4 to 8 alphanumeric characters, and a selected role.
+
+\textbf{Execution status:} these cases have not been run for this report, so no pass or fail result is recorded.
+
+\begin{table}[H]
+    \centering\small
+    \caption{Login validation errors.}
+    \label{tab:m1-login-err}
+    \begin{tabular}{@{} l l l l p{6.0cm} @{}}
+        \toprule
+        \textbf{ID} & \textbf{Client ID} & \textbf{Password} & \textbf{Role} & \textbf{Expected result} \\
+        \midrule
+        LG01 & (empty) & \texttt{abcd} & client & Client ID cannot be blank. \\
+        LG02 & (3 spaces) & \texttt{abcd} & client & Client ID cannot be blank. \\
+        LG03 & \texttt{ACC-123} & \texttt{abcd} & client & Invalid format. Expected format: ACC-XXXX. \\
+        LG04 & \texttt{ACC-12345} & \texttt{abcd} & client & Invalid format. Expected format: ACC-XXXX. \\
+        LG05 & \texttt{acc-1001} & \texttt{abcd} & client & Invalid format. Expected format: ACC-XXXX. \\
+        LG06 & \texttt{ACC-1001} & \texttt{ab1} & client & Password must be at least 4 characters long. \\
+        LG07 & \texttt{ACC-1001} & \texttt{abcdefghi} & client & Password cannot exceed 8 characters. \\
+        LG08 & \texttt{ACC-1001} & \texttt{ab!d} & client & Password must contain alphanumeric characters only. \\
+        LG09 & \texttt{ACC-1001} & \texttt{abcd} & (none) & Please select a user role. \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[H]
+    \centering\small
+    \caption{Successful login and role routing.}
+    \label{tab:m1-login-ok}
+    \begin{tabular}{@{} l l l l p{6.0cm} @{}}
+        \toprule
+        \textbf{ID} & \textbf{Client ID} & \textbf{Password} & \textbf{Role} & \textbf{Expected result} \\
+        \midrule
+        LG10 & \texttt{ACC-1001} & \texttt{ab12} & client & Opens dashboard (4-character boundary) \\
+        LG11 & \texttt{ACC-1001} & \texttt{abcd1234} & client & Opens dashboard (8-character boundary) \\
+        LG12 & \texttt{ACC-1002} & \texttt{Pass99} & client & Opens dashboard showing ACC-1002 \\
+        LG13 & \texttt{ACC-1001} & \texttt{ab12} & admin & Opens admin page \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The password length boundaries are tested on both sides: 3 and 4 characters, and 8 and 9 characters. The cases do not include a Client ID with non-digits after the hyphen (for example \texttt{ACC-ABCD}) or a well-formed but incorrect password.
+
+\paragraph{UI defects.} None are reported, because the page has not been exercised for this report.
+
+% Path is relative to docs/report/ (where main.tex is compiled).
+\IfFileExists{../member1/Login.png}{%
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.7\linewidth]{../member1/Login.png}
+        \caption{Login and role selection page.}
+        \label{fig:m1-login}
+    \end{figure}}{}
