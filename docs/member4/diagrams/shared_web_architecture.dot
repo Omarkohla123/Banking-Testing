@@ -1,15 +1,15 @@
 digraph shared_web_architecture {
   graph [
-    label="Shared Web Architecture & Cross-Tab Synchronization (Member 4)"
+    label="Shared Web Architecture"
     labelloc=t
     fontname="Arial Bold"
     fontsize=18
-    fontcolor="#152e49"
+    fontcolor="#0f172a"
     bgcolor="white"
     rankdir=TB
-    pad=0.35
-    nodesep=0.58
-    ranksep=0.88
+    pad=0.45
+    nodesep=0.65
+    ranksep=0.9
     compound=true
     splines=polyline
   ]
@@ -18,96 +18,117 @@ digraph shared_web_architecture {
     fontsize=11
     shape=box
     style="rounded,filled"
-    color="#386c91"
-    fontcolor="#173453"
-    fillcolor="#e7f4ff"
-    penwidth=1.5
-    margin="0.18,0.12"
+    penwidth=1.4
+    margin="0.24,0.16"
   ]
   edge [
     fontname="Arial"
-    fontsize=9.2
-    color="#334155"
-    fontcolor="#1e293b"
-    arrowsize=0.75
-    penwidth=1.35
+    fontsize=9.5
+    color="#475569"
+    fontcolor="#334155"
+    arrowsize=0.7
+    penwidth=1.3
   ]
 
   subgraph cluster_pages {
-    label="Browser Pages (GUI Layer)"
+    label="  Pages  "
+    labelloc=t
+    labeljust=l
     fontname="Arial Bold"
-    fontsize=12
-    fontcolor="#152e49"
-    color="#94a3b8"
+    fontsize=11
+    fontcolor="#64748b"
+    color="#cbd5e1"
     style="rounded,dashed"
     bgcolor="#ffffff"
-    margin=16
+    margin=20
 
     login [
-      label=<<B>web/login.html</B><BR/><FONT POINT-SIZE="9.5" COLOR="#475569">Member 1 (updated)<BR/>Validates ID / PIN / Role<BR/>Calls setActiveAccount(id)</FONT>>
-      fillcolor="#e7f4ff"
+      label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="2">
+        <TR><TD><B><FONT POINT-SIZE="12" COLOR="#0f172a">login.html</FONT></B></TD></TR>
+        <TR><TD><FONT POINT-SIZE="9.5" COLOR="#475569">ID · PIN · Role</FONT></TD></TR>
+      </TABLE>>
+      fillcolor="#eff6ff"
       color="#2563eb"
     ]
     dashboard [
-      label=<<B>web/dashboard.html</B><BR/><FONT POINT-SIZE="9.5" COLOR="#475569">Member 3 (refactored)<BR/>Deposit / Withdraw / Transfer<BR/>View Statement + Daily Limit</FONT>>
-      fillcolor="#dcfce7"
-      color="#15803d"
+      label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="2">
+        <TR><TD><B><FONT POINT-SIZE="12" COLOR="#0f172a">dashboard.html</FONT></B></TD></TR>
+        <TR><TD><FONT POINT-SIZE="9.5" COLOR="#166534">Deposit · Withdraw · Transfer</FONT></TD></TR>
+      </TABLE>>
+      fillcolor="#f0fdf4"
+      color="#16a34a"
     ]
     admin [
-      label=<<B>web/admin.html</B><BR/><FONT POINT-SIZE="9.5" COLOR="#475569">Member 5 (to be built)<BR/>Verify / Suspend / Close / Appeal<BR/>Audit Log pane</FONT>>
-      fillcolor="#fff4d8"
-      color="#be7a18"
+      label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="2">
+        <TR><TD><B><FONT POINT-SIZE="12" COLOR="#0f172a">admin.html</FONT></B></TD></TR>
+        <TR><TD><FONT POINT-SIZE="9.5" COLOR="#92400e">Member 5 · Lifecycle &amp; Audit</FONT></TD></TR>
+      </TABLE>>
+      fillcolor="#fffbeb"
+      color="#d97706"
       style="rounded,filled,dashed"
     ]
   }
 
   subgraph cluster_shared {
-    label="Shared Assets (Member 4)"
-    labelloc=b
+    label="  Shared Assets  "
+    labelloc=t
+    labeljust=l
     fontname="Arial Bold"
-    fontsize=11.5
-    fontcolor="#152e49"
-    color="#386c91"
+    fontsize=11
+    fontcolor="#64748b"
+    color="#cbd5e1"
     style="rounded"
     bgcolor="#f8fafc"
-    margin=18
+    margin=22
 
     css [
-      label=<<B>web/style.css</B><BR/><FONT POINT-SIZE="9.5" COLOR="#475569">Cards, buttons, tables,<BR/>status badges (Verified / Suspended /<BR/>Closed / Unverified), alerts</FONT>>
-      fillcolor="#f1f5f9"
-      color="#475569"
+      label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="2">
+        <TR><TD><B><FONT POINT-SIZE="12" COLOR="#0f172a">style.css</FONT></B></TD></TR>
+        <TR><TD><FONT POINT-SIZE="9.5" COLOR="#475569">Shared theme &amp; badges</FONT></TD></TR>
+      </TABLE>>
+      fillcolor="#ffffff"
+      color="#64748b"
     ]
+
     bankjs [
-      label=<<B>web/bank.js  (window.BankStore)</B><BR/><FONT POINT-SIZE="9.5" COLOR="#1e3a5f">• Integer-cent balance math &amp; amount validation<BR/>• State Transition Matrix (canTransition / transitionStatus)<BR/>• Cumulative daily $1,000.00 transfer limit<BR/>• Statement &amp; Audit logging + onStoreChange() listener</FONT>>
-      fillcolor="#dbeafe"
-      color="#1d4ed8"
+      shape=plain
+      label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8" COLOR="#2563eb" BGCOLOR="#ffffff" STYLE="ROUNDED">
+        <TR><TD BGCOLOR="#eff6ff" ALIGN="CENTER" CELLPADDING="9"><B><FONT POINT-SIZE="12" COLOR="#1e3a8a">bank.js</FONT></B><BR/><FONT POINT-SIZE="9" COLOR="#3b82f6">window.BankStore</FONT></TD></TR>
+        <HR/>
+        <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="9.5" COLOR="#334155">deposit() / withdraw() / transfer()</FONT></TD></TR>
+        <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="9.5" COLOR="#334155">canTransition() / transitionStatus()</FONT></TD></TR>
+        <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="9.5" COLOR="#334155">dailyLimit ($1,000) · getStatement()</FONT></TD></TR>
+        <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="9.5" COLOR="#334155">getAuditLog() · onStoreChange()</FONT></TD></TR>
+      </TABLE>>
     ]
   }
 
   subgraph cluster_storage {
-    label="Browser localStorage (Single Source of Truth)"
+    label="  localStorage  "
     labelloc=b
+    labeljust=l
     fontname="Arial Bold"
-    fontsize=11.5
-    fontcolor="#152e49"
-    color="#64748b"
+    fontsize=11
+    fontcolor="#64748b"
+    color="#cbd5e1"
     style="rounded"
     bgcolor="#ffffff"
-    margin=16
+    margin=18
 
-    k_acc [label=<<B>banking_accounts</B><BR/><FONT POINT-SIZE="8.5" COLOR="#475569">Accounts, balances, status</FONT>> fillcolor="#f8fafc" color="#64748b" shape=cylinder]
-    k_act [label=<<B>active_account</B><BR/><FONT POINT-SIZE="8.5" COLOR="#475569">Validated client ID</FONT>> fillcolor="#f8fafc" color="#64748b" shape=cylinder]
-    k_aud [label=<<B>banking_audit_log</B><BR/><FONT POINT-SIZE="8.5" COLOR="#475569">Allowed &amp; blocked transitions</FONT>> fillcolor="#f8fafc" color="#64748b" shape=cylinder]
-    k_lim [label=<<B>banking_daily_transfers</B><BR/><FONT POINT-SIZE="8.5" COLOR="#475569">YYYY-MM-DD | ACC totals</FONT>> fillcolor="#f8fafc" color="#64748b" shape=cylinder]
-    k_tx  [label=<<B>banking_transactions</B><BR/><FONT POINT-SIZE="8.5" COLOR="#475569">Statement history</FONT>> fillcolor="#f8fafc" color="#64748b" shape=cylinder]
+    k_acc [label=<<B>banking_accounts</B><BR/><FONT POINT-SIZE="8.5" COLOR="#64748b">Balances &amp; status</FONT>> fillcolor="#f8fafc" color="#64748b" shape=cylinder margin="0.18,0.12"]
+    k_act [label=<<B>active_account</B><BR/><FONT POINT-SIZE="8.5" COLOR="#64748b">Selected client</FONT>> fillcolor="#f8fafc" color="#64748b" shape=cylinder margin="0.18,0.12"]
+    k_aud [label=<<B>banking_audit_log</B><BR/><FONT POINT-SIZE="8.5" COLOR="#64748b">State changes</FONT>> fillcolor="#f8fafc" color="#64748b" shape=cylinder margin="0.18,0.12"]
+    k_lim [label=<<B>banking_daily_transfers</B><BR/><FONT POINT-SIZE="8.5" COLOR="#64748b">Daily totals</FONT>> fillcolor="#f8fafc" color="#64748b" shape=cylinder margin="0.18,0.12"]
+    k_tx  [label=<<B>banking_transactions</B><BR/><FONT POINT-SIZE="8.5" COLOR="#64748b">Tx history</FONT>> fillcolor="#f8fafc" color="#64748b" shape=cylinder margin="0.18,0.12"]
   }
 
-  login -> bankjs [label=" setActiveAccount()"]
-  dashboard -> bankjs [label=" deposit / withdraw /\n transfer / getStatement"]
-  admin -> bankjs [label=" transitionStatus() /\n getAuditLog()"]
-  login -> css [style=dotted, color="#64748b", label=" styles"]
-  dashboard -> css [style=dotted, color="#64748b"]
-  admin -> css [style=dotted, color="#64748b"]
+  login -> bankjs [label="  setActiveAccount"]
+  dashboard -> bankjs [label="  transactions"]
+  admin -> bankjs [label="  transitions"]
+
+  login -> css [style=dotted, color="#94a3b8"]
+  dashboard -> css [style=dotted, color="#94a3b8"]
+  admin -> css [style=dotted, color="#94a3b8"]
 
   bankjs -> k_acc
   bankjs -> k_act
@@ -116,9 +137,8 @@ digraph shared_web_architecture {
   bankjs -> k_tx
 
   admin -> dashboard [
-    label=<<B>storage event</B><BR/><FONT POINT-SIZE="8.5" COLOR="#b91c1c">Live Suspend locks dashboard</FONT>>
-    color="#b91c1c"
-    fontcolor="#b91c1c"
+    label=<<FONT POINT-SIZE="9" COLOR="#b91c1c"><B>storage event</B><BR/>live lock</FONT>>
+    color="#dc2626"
     style=dashed
     constraint=false
   ]

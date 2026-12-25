@@ -1,141 +1,80 @@
 digraph account_state_diagram {
   graph [
-    label="Account Lifecycle State Diagram (Guidelines §3)"
+    label="Account Lifecycle State Diagram"
     labelloc=t
     fontname="Arial Bold"
     fontsize=18
-    fontcolor="#152e49"
+    fontcolor="#0f172a"
     bgcolor="white"
     rankdir=LR
-    pad=0.32
-    nodesep=0.55
-    ranksep=0.68
+    pad=0.4
+    nodesep=0.7
+    ranksep=0.85
     splines=true
   ]
   node [
     fontname="Arial"
     fontsize=11.5
-    style="filled"
-    penwidth=1.8
-    margin="0.20,0.14"
+    style="rounded,filled"
+    penwidth=1.6
+    margin="0.22,0.15"
   ]
   edge [
     fontname="Arial"
     fontsize=9.5
     color="#334155"
-    fontcolor="#1e293b"
-    arrowsize=0.8
-    penwidth=1.5
+    fontcolor="#334155"
+    arrowsize=0.75
+    penwidth=1.4
   ]
 
   init [
     label=""
     shape=circle
-    width=0.32
+    width=0.3
     fixedsize=true
-    fillcolor="#173453"
-    color="#173453"
+    fillcolor="#0f172a"
+    color="#0f172a"
   ]
 
   unverified [
-    label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="2">
-      <TR><TD><B><FONT POINT-SIZE="12.5" COLOR="#1e293b">Unverified</FONT></B></TD></TR>
-      <TR><TD><FONT POINT-SIZE="9" COLOR="#475569">No deposit / withdraw / transfer</FONT></TD></TR>
-    </TABLE>>
+    label=<<B>Unverified</B><BR/><FONT POINT-SIZE="9" COLOR="#475569">No transactions</FONT>>
     shape=box
-    style="rounded,filled"
     fillcolor="#f1f5f9"
     color="#64748b"
+    fontcolor="#0f172a"
   ]
 
   verified [
-    label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="2">
-      <TR><TD><B><FONT POINT-SIZE="12.5" COLOR="#14532d">Verified</FONT></B></TD></TR>
-      <TR><TD><FONT POINT-SIZE="9" COLOR="#166534">Deposit, withdraw &amp; transfer allowed</FONT></TD></TR>
-    </TABLE>>
+    label=<<B>Verified</B><BR/><FONT POINT-SIZE="9" COLOR="#166534">All actions allowed</FONT>>
     shape=box
-    style="rounded,filled"
     fillcolor="#dcfce7"
-    color="#15803d"
+    color="#16a34a"
+    fontcolor="#14532d"
   ]
 
   suspended [
-    label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="2">
-      <TR><TD><B><FONT POINT-SIZE="12.5" COLOR="#7c2d12">Suspended</FONT></B></TD></TR>
-      <TR><TD><FONT POINT-SIZE="9" COLOR="#9a3412">Withdraw &amp; transfer locked</FONT></TD></TR>
-      <TR><TD><FONT POINT-SIZE="8.5" COLOR="#9a3412">(Deposit enabled per §2*)</FONT></TD></TR>
-    </TABLE>>
+    label=<<B>Suspended</B><BR/><FONT POINT-SIZE="9" COLOR="#9a3412">Withdraw / transfer locked</FONT>>
     shape=box
-    style="rounded,filled"
     fillcolor="#ffedd5"
-    color="#c2410c"
-  ]
-
-  closed [
-    label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="2">
-      <TR><TD><B><FONT POINT-SIZE="12.5" COLOR="#7f1d1d">Closed</FONT></B></TD></TR>
-      <TR><TD><FONT POINT-SIZE="9" COLOR="#991b1b">Terminal: all ops &amp; transitions blocked</FONT></TD></TR>
-    </TABLE>>
-    shape=box
-    peripheries=2
-    style="rounded,filled"
-    fillcolor="#fee2e2"
-    color="#b91c1c"
-  ]
-
-  init -> unverified [
-    label=<<B>Register</B><BR/><FONT POINT-SIZE="8.5" COLOR="#475569">[Valid onboarding data]</FONT><BR/> >
-  ]
-
-  unverified -> verified [
-    label=<<B>AdminVerify</B> <FONT POINT-SIZE="8.5" COLOR="#64748b">(Verify)</FONT><BR/><FONT POINT-SIZE="8.5" COLOR="#475569">[KYC documents verified]</FONT><BR/> >
-    color="#15803d"
-    fontcolor="#14532d"
-  ]
-
-  unverified -> closed [
-    label=< <BR/><B>AdminReject</B><BR/><FONT POINT-SIZE="8.5" COLOR="#475569">[Invalid docs / timeout]</FONT>>
-    color="#b91c1c"
-    fontcolor="#7f1d1d"
-  ]
-
-  verified -> suspended [
-    label=<<B>Violation</B><BR/><FONT POINT-SIZE="8.5" COLOR="#475569">[Suspicious activity / fraud]</FONT><BR/> >
-    color="#c2410c"
+    color="#ea580c"
     fontcolor="#7c2d12"
   ]
 
-  suspended -> verified [
-    label=< <BR/><B>Appeal</B><BR/><FONT POINT-SIZE="8.5" COLOR="#475569">[Appeal submitted &amp; fee paid]</FONT>>
-    color="#15803d"
-    fontcolor="#14532d"
-  ]
-
-  verified -> closed [
-    label=< <BR/><B>AdminClose</B> <FONT POINT-SIZE="8.5" COLOR="#64748b">(AdminAction)</FONT><BR/><FONT POINT-SIZE="8.5" COLOR="#475569">[Client request / compliance]</FONT>>
-    color="#b91c1c"
+  closed [
+    label=<<B>Closed</B><BR/><FONT POINT-SIZE="9" COLOR="#991b1b">Terminal state</FONT>>
+    shape=box
+    peripheries=2
+    fillcolor="#fee2e2"
+    color="#dc2626"
     fontcolor="#7f1d1d"
   ]
 
-  suspended -> closed [
-    label=<<B>AdminClose</B> <FONT POINT-SIZE="8.5" COLOR="#64748b">(AdminAction)</FONT><BR/><FONT POINT-SIZE="8.5" COLOR="#475569">[Unresolved violation / ban]</FONT><BR/> >
-    color="#b91c1c"
-    fontcolor="#7f1d1d"
-  ]
-
-  note [
-    label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="3" CELLPADDING="1">
-      <TR><TD ALIGN="LEFT"><B><FONT POINT-SIZE="10" COLOR="#152e49">Implementation Notes (Account.java &amp; web/bank.js)</FONT></B></TD></TR>
-      <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="9.2" COLOR="#334155">• Legacy aliases: Verify -&gt; AdminVerify; AdminAction closes Unverified / Verified / Suspended</FONT></TD></TR>
-      <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="9.2" COLOR="#334155">• Closed (double border) is strictly terminal: every trigger and operation returns false / no-op</FONT></TD></TR>
-      <TR><TD ALIGN="LEFT"><FONT POINT-SIZE="9.2" COLOR="#334155">• *Guidelines §2 enables Deposit when Suspended; §3 describes it as "view-only" (confirm with TA)</FONT></TD></TR>
-    </TABLE>>
-    shape=note
-    fillcolor="#f8fafc"
-    color="#94a3b8"
-    penwidth=1.2
-    margin="0.16,0.10"
-  ]
-
-  unverified -> note [style=invis]
+  init -> unverified [label=<<B>Register</B><BR/><FONT POINT-SIZE="8.5" COLOR="#64748b">[valid data]</FONT>>]
+  unverified -> verified [label=<<B>AdminVerify</B><BR/><FONT POINT-SIZE="8.5" COLOR="#64748b">[KYC ok]</FONT>> color="#16a34a" fontcolor="#14532d"]
+  unverified -> closed [label=<<B>AdminReject</B><BR/><FONT POINT-SIZE="8.5" COLOR="#64748b">[invalid docs]</FONT>> color="#dc2626" fontcolor="#7f1d1d"]
+  verified -> suspended [label=<<B>Violation</B><BR/><FONT POINT-SIZE="8.5" COLOR="#64748b">[fraud / policy]</FONT>> color="#ea580c" fontcolor="#7c2d12"]
+  suspended -> verified [label=<<B>Appeal</B><BR/><FONT POINT-SIZE="8.5" COLOR="#64748b">[fee paid]</FONT>> color="#16a34a" fontcolor="#14532d"]
+  verified -> closed [label=<<B>AdminClose</B><BR/><FONT POINT-SIZE="8.5" COLOR="#64748b">[compliance]</FONT>> color="#dc2626" fontcolor="#7f1d1d"]
+  suspended -> closed [label=<<B>AdminClose</B><BR/><FONT POINT-SIZE="8.5" COLOR="#64748b">[permanent ban]</FONT>> color="#dc2626" fontcolor="#7f1d1d"]
 }
