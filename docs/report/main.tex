@@ -3,7 +3,7 @@
 % ============================================================
 % Packages (standard TeX Live / Overleaf compatible)
 % ============================================================
-\usepackage[utf8]{inputenc}
+\usepackage{iftex}\ifPDFTeX\usepackage[utf8]{inputenc}\fi
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage[margin=2.2cm]{geometry}
@@ -64,15 +64,6 @@
   showstringspaces=false
 }
 
-% Helper macro for teammate placeholders
-\newcommand{\todo}[1]{%
-  \begin{center}
-    \fcolorbox{todoborder}{todobg}{%
-      \parbox{0.94\textwidth}{\small\textbf{TODO:} #1}%
-    }
-  \end{center}
-}
-
 % Caption formatting
 \captionsetup{font=small,labelfont=bf,skip=6pt}
 
@@ -82,7 +73,7 @@
 \begin{document}
 
 % ---------- Title Page ----------
-\begin{titlepage}
+\hypersetup{pageanchor=false}\begin{titlepage}
   \centering
   \vspace*{1.8cm}
   {\large\textsc{Software Testing, Verification and Validation}\par}
@@ -101,43 +92,44 @@
   \textbf{Instructor:} Dr.\ Islam El-Maddah
 
   \vspace{1.2cm}
-  \begin{tabular}{@{} l l l @{}}
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{@{}l@{\hspace{2.1cm}}l@{}}
     \toprule
-    \textbf{Role} & \textbf{Name (ID)} & \textbf{Sections Owned} \\
+    \textbf{Name} & \textbf{Student ID} \\
     \midrule
-    Member 1 & \textit{[Name --- ID]} & Task 1, Section A (Black-Box), Login Page \\
-    Member 2 & \textit{[Name --- ID]} & Task 2 (Mutants), Section B (White-Box, JaCoCo) \\
-    Member 3 & \textit{[Name --- ID]} & Tasks 3--4 (Mutation Score), Dashboard, UI Bug List \\
-    Member 4 & \textit{[Name --- ID]} & Section D (State-Based), Integration, Shared Web \\
-    Member 5 & \textit{[Name --- ID]} & Section E (TDD Credit Score), Admin Page \\
+    Omar Ahmed Kohla & 24p086 \\
+    Mohamed Osama Mohamed & 24P0235 \\
+    Khaled Mohamed Nabil & 2400987 \\
+    Omar Mohamed Khamis & 24p0117 \\
+    Ali Mohammed Mandour & 24p0115 \\
     \bottomrule
   \end{tabular}
 
   \vfill
-  {\small\textcolor{muted}{Repository Branch: \texttt{member4} \quad|\quad Date: December 2026}\par}
+  {\small\textcolor{muted}{December 2026}\par}
 \end{titlepage}
 
 % ---------- Front Matter ----------
-\pagenumbering{roman}
-\tableofcontents
+\pagenumbering{roman}\hypersetup{pageanchor=true}
+\setcounter{tocdepth}{2}\tableofcontents
 \clearpage
 \listoffigures
-\listoftables
+\clearpage\listoftables
 \clearpage
 \pagenumbering{arabic}
 
 % ---------- Modular Sections ----------
 \input{sections/00_introduction}
 \clearpage
-\input{sections/01_member1_blackbox_login}
+\input{sections/01_blackbox_login}
 \clearpage
-\input{sections/02_member2_mutants_whitebox}
+\input{sections/02_mutants_whitebox}
 \clearpage
-\input{sections/03_member3_mutation_dashboard}
+\input{sections/03_mutation_dashboard}
 \clearpage
-\input{sections/04_member4_state_integration}
+\input{sections/04_state_integration}
 \clearpage
-\input{sections/05_member5_tdd_admin}
+\input{sections/05_tdd_admin}
 \clearpage
 \input{sections/06_combined_defects}
 \clearpage

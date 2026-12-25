@@ -1,5 +1,8 @@
 package banking;
 
+import java.math.BigDecimal;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -10,9 +13,22 @@ import java.util.List;
 public class AccountService {
     private final List<Account> accounts = new ArrayList<>();
 
-    public void addAccount(Account account) {
+    private final Map<String, BigDecimal> dailyTotals = new HashMap<>();
+
+    synchronized BigDecimal transferred(String key) {
+        return dailyTotals.getOrDefault(key, BigDecimal.ZERO);
+    }
+
+    synchronized void recordTransfer(String key, BigDecimal amount) {
+        dailyTotals.merge(key, amount, BigDecimal::add);
+    }
+
+    public synchronized void addAccount(Account account) {
         if (account == null) {
             throw new IllegalArgumentException("Account cannot be null");
+        }
+        if (findAccount(account.getAccountNumber()) != null) {
+            throw new IllegalArgumentException("Duplicate account number");
         }
         accounts.add(account);
     }
@@ -33,13 +49,13 @@ public class AccountService {
         return Collections.unmodifiableList(accounts);
     }
 
-    public boolean processDeposit(String accountNumber, double amount) {
+    public synchronized boolean processDeposit(String accountNumber, double amount) {
         Account acc = findAccount(accountNumber);
         if (acc == null) return false;
         return acc.deposit(amount);
     }
 
-    public boolean processWithdrawal(String accountNumber, double amount) {
+    public synchronized boolean processWithdrawal(String accountNumber, double amount) {
         Account acc = findAccount(accountNumber);
         if (acc == null) return false;
         return acc.withdraw(amount);

@@ -1,5 +1,7 @@
 package banking;
 
+import java.math.BigDecimal;
+
 /**
  * Represents a Bank Account with balance, status, and transaction capabilities.
  * Production lifecycle changes must go through {@link #updateStatus(String)}.
@@ -11,12 +13,18 @@ public class Account {
     public static final String STATUS_CLOSED = "Closed";
 
     private final String accountNumber;
-    private double balance;
+    private BigDecimal balance;
     private String status; // "Unverified", "Verified", "Suspended", "Closed"
 
     public Account(String accountNumber, double initialBalance, String initialStatus) {
         this.accountNumber = accountNumber;
-        this.balance = initialBalance;
+        if (accountNumber == null || !accountNumber.matches("ACC-[0-9]{4}")) {
+            throw new IllegalArgumentException("Invalid account number");
+        }
+        if (!isMoney(initialBalance) || initialBalance < 0) {
+            throw new IllegalArgumentException("Invalid opening balance");
+        }
+        this.balance = BigDecimal.valueOf(initialBalance);
         this.status = initialStatus;
     }
 
@@ -27,63 +35,41 @@ public class Account {
         return new Account(accountNumber, initialBalance, STATUS_UNVERIFIED);
     }
 
-    private boolean isValidPositiveAmount(double amount) {
-        return Double.isFinite(amount) && amount > 0;
+    // Bound the public double interface to a range where adjacent cents remain distinct.
+    static final double MAX_BALANCE = 1_000_000_000_000.00;
+
+    static boolean isMoney(double amount) {
+        return Double.isFinite(amount) && Math.abs(amount) <= MAX_BALANCE
+                && BigDecimal.valueOf(amount).stripTrailingZeros().scale() <= 2;
     }
 
     public boolean deposit(double amount) {
-        if (status == null
-                || STATUS_CLOSED.equals(status)
-                || STATUS_UNVERIFIED.equals(status)
-                || !isValidPositiveAmount(amount)) {
-            return false;
-        }
-        balance += amount;
+        if (!STATUS_VERIFIED.equals(status)) return false;
+        if (!isMoney(amount) || amount <= 0) return false;
+        BigDecimal next = balance.add(BigDecimal.valueOf(amount));
+        if (next.compareTo(BigDecimal.valueOf(MAX_BALANCE)) > 0) return false;
+        balance = next;
         return true;
     }
 
     public boolean withdraw(double amount) {
-        if (status == null
-                || STATUS_CLOSED.equals(status)
-                || STATUS_SUSPENDED.equals(status)
-                || STATUS_UNVERIFIED.equals(status)
-                || !isValidPositiveAmount(amount)) {
-            return false;
-        }
-        if (amount > balance) {
-            return false;
-        }
-        balance -= amount;
+        if (!STATUS_VERIFIED.equals(status)) return false;
+        if (!isMoney(amount) || amount <= 0) return false;
+        BigDecimal debit = BigDecimal.valueOf(amount);
+        if (debit.compareTo(balance) > 0) return false;
+        balance = balance.subtract(debit);
         return true;
     }
 
     public boolean transfer(Account targetAccount, double amount, double transferLimit) {
-        if (status == null
-                || STATUS_CLOSED.equals(status)
-                || STATUS_SUSPENDED.equals(status)
-                || STATUS_UNVERIFIED.equals(status)) {
-            return false;
-        }
-        if (!isValidPositiveAmount(amount)
-                || !Double.isFinite(transferLimit)
-                || amount > transferLimit
-                || amount > balance) {
-            return false;
-        }
-        if (targetAccount == null || targetAccount == this) {
-            return false;
-        }
-        String targetStatus = targetAccount.getStatus();
-        if (targetStatus == null
-                || STATUS_CLOSED.equals(targetStatus)
-                || STATUS_UNVERIFIED.equals(targetStatus)) {
-            return false;
-        }
-
-        if (!targetAccount.deposit(amount)) {
-            return false;
-        }
-        this.balance -= amount;
+        if (!STATUS_VERIFIED.equals(status)) return false;
+        if (!isMoney(amount) || amount <= 0) return false;
+        if (!Double.isFinite(transferLimit) || amount > transferLimit) return false;
+        BigDecimal debit = BigDecimal.valueOf(amount);
+        if (debit.compareTo(balance) > 0) return false;
+        if (targetAccount == null || accountNumber.equals(targetAccount.getAccountNumber())) return false;
+        if (!targetAccount.deposit(amount)) return false;
+        balance = balance.subtract(debit);
         return true;
     }
 
@@ -137,19 +123,11 @@ public class Account {
     }
 
     public double getBalance() {
-        return balance;
+        return balance.doubleValue();
     }
 
     public String getStatus() {
         return status;
-    }
-
-    /**
-     * Direct setter retained for test fixtures. Production code should use
-     * {@link #updateStatus(String)} to enforce the state transition matrix.
-     */
-    public void setStatus(String status) {
-        this.status = status;
     }
 
     public String getAccountNumber() {

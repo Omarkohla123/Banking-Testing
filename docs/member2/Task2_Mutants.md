@@ -1,8 +1,10 @@
+> Original implementation only. See the [revised comparison](README.md) and [team report](../report/main.pdf) for the submitted behavior.
+
 # Task 2 | Seven independent Account mutants
 
-Team plan page 3 assigns creation to Member 2. Each copy begins with the unchanged [production file](../../src/main/java/banking/Account.java) at 612ee62. The package, class, constructor and all other lines stay the same. The copies are outside the Maven source roots.
+Each copy begins with the unchanged [original class](../../mutants/original/Account.java) from 612ee62. The package, class, constructor and all other lines stay the same. The copies are outside the Maven source roots.
 
-## Predictions for Member 3
+## Predicted mutant outcomes
 
 All starting balances are 1000. Each row starts fresh. The last two result columns describe predicted return values and final balances. The last column names an existing [AccountTest](../../src/test/java/banking/AccountTest.java) method and the distinguishing assertion, with `a` representing the account. These are predictions for the mutant runs.
 
@@ -20,7 +22,7 @@ ID | Method | Original statement | Mutated statement | Operator | Defect | Initi
 
 A byte comparison against a fresh one-line substitution and a unified diff for each copy found exactly one changed line. M1–M7 changed lines 18, 18, 21, 29, 26, 32 and 26 respectively. Each compiled successfully with `javac --release 17` in a different empty temporary output directory, alongside the three unchanged companion classes. The regular Maven compiler input list contained only the four production sources.
 
-The unmodified baseline passed all 19 AccountTest methods, including the seven above. No JUnit tests were run against the mutants. Classification and scoring remain with Member 3. See the [isolated execution commands](../../mutants/README.md).
+The unmodified baseline passed all 19 AccountTest methods, including the seven above. The [mutation results](../mutation_results.md) list the observed failures and scores. See the [isolated execution commands](../../mutants/README.md).
 
 ## Optional reasoning example outside M1–M7
 

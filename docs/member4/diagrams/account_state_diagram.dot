@@ -54,7 +54,7 @@ digraph account_state_diagram {
   ]
 
   suspended [
-    label=<<B>Suspended</B><BR/><FONT POINT-SIZE="9" COLOR="#9a3412">Withdraw / transfer locked</FONT>>
+    label=<<B>Suspended</B><BR/><FONT POINT-SIZE="9" COLOR="#9a3412">View only</FONT>>
     shape=box
     fillcolor="#ffedd5"
     color="#ea580c"

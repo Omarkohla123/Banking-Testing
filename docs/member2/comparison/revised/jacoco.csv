@@ -1,0 +1,6 @@
+GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
+banking-testing,banking,CreditScoreService,18,42,9,13,3,9,6,8,1,2
+banking-testing,banking,Account,60,247,32,51,10,47,29,27,2,10
+banking-testing,banking,AccountService,104,0,14,0,26,0,15,0,8,0
+banking-testing,banking,TransactionProcessor,3,26,3,5,0,4,3,3,0,2
+banking-testing,banking,ClientController,293,0,50,0,59,0,38,0,13,0

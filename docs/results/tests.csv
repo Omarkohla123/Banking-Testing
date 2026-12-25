@@ -1,0 +1,181 @@
+suite,test,outcome
+banking.AccountSpecDefectTest,withdrawFromUnverifiedShouldFail,Pass
+banking.AccountSpecDefectTest,depositToUnverifiedShouldFail,Pass
+banking.AccountTest,withdrawGreaterThanBalance,Pass
+banking.AccountTest,withdrawJustUnderBalance,Pass
+banking.AccountTest,validWithdraw,Pass
+banking.AccountTest,withdrawFromClosed,Pass
+banking.AccountTest,depositToClosed,Pass
+banking.AccountTest,transferEqualToLimit,Pass
+banking.AccountTest,transferJustOverLimit,Pass
+banking.AccountTest,smallestPositiveDeposit,Pass
+banking.AccountTest,depositToSuspendedIsBlocked,Pass
+banking.AccountTest,withdrawNegative,Pass
+banking.AccountTest,zeroDeposit,Pass
+banking.AccountTest,validDeposit,Pass
+banking.AccountTest,withdrawFromSuspended,Pass
+banking.AccountTest,withdrawJustOverBalance,Pass
+banking.AccountTest,withdrawEqualToBalance,Pass
+banking.AccountTest,negativeDeposit,Pass
+banking.AccountTest,withdrawZero,Pass
+banking.AccountTest,transferJustUnderLimit,Pass
+banking.AccountTest,depositJustBelowZero,Pass
+banking.AccountWhiteBoxTest,closedSourceBlocksTransfer,Pass
+banking.AccountWhiteBoxTest,closedBlocksDeposit,Pass
+banking.AccountWhiteBoxTest,positiveDepositCreditsAccount,Pass
+banking.AccountWhiteBoxTest,closedBlocksWithdrawal,Pass
+banking.AccountWhiteBoxTest,withdrawalDebitsAccount,Pass
+banking.AccountWhiteBoxTest,appealGuardIgnoresClosed,Pass
+banking.AccountWhiteBoxTest,negativeDepositIsRejected,Pass
+banking.AccountWhiteBoxTest,fullBalanceCanBeWithdrawn,Pass
+banking.AccountWhiteBoxTest,zeroDepositIsRejected,Pass
+banking.AccountWhiteBoxTest,unknownTriggerTakesDefault,Pass
+banking.AccountWhiteBoxTest,zeroTransferIsRejected,Pass
+banking.AccountWhiteBoxTest,negativeWithdrawalIsRejected,Pass
+banking.AccountWhiteBoxTest,negativeTransferIsRejected,Pass
+banking.AccountWhiteBoxTest,verifyGuardAcceptsUnverified,Pass
+banking.AccountWhiteBoxTest,adminActionClosesAccount,Pass
+banking.AccountWhiteBoxTest,suspendedBlocksWithdrawal,Pass
+banking.AccountWhiteBoxTest,oneCentOverBalanceIsRejected,Pass
+banking.AccountWhiteBoxTest,violationGuardAcceptsVerified,Pass
+banking.AccountWhiteBoxTest,suspendedSourceBlocksTransfer,Pass
+banking.AccountWhiteBoxTest,zeroWithdrawalIsRejected,Pass
+banking.AccountWhiteBoxTest,appealGuardAcceptsSuspended,Pass
+banking.AccountWhiteBoxTest,transferAtLimitMovesMoney,Pass
+banking.AccountWhiteBoxTest,violationGuardIgnoresClosed,Pass
+banking.AccountWhiteBoxTest,transferWithinLimitStillNeedsFunds,Pass
+banking.AccountWhiteBoxTest,verifyGuardIgnoresClosed,Pass
+banking.AccountWhiteBoxTest,missingTargetShortCircuitsStatusLookup,Pass
+banking.AccountWhiteBoxTest,transferAboveLimitIsRejectedEvenWithFunds,Pass
+banking.AccountWhiteBoxTest,closedTargetBlocksTransfer,Pass
+banking.AdminPageTest,verifyOnVerifiedIsDisabled,Pass
+banking.AdminPageTest,appealSuspendedReturnsVerified,Pass
+banking.AdminPageTest,allTwentyStateCellsAndRejection,Pass
+banking.AdminPageTest,pendingCanBeVerified,Pass
+banking.AdminPageTest,suspendVerifiedChangesStatusAndLogs,Pass
+banking.AdminPageTest,auditLogRecordsEachAction,Pass
+banking.AdminPageTest,suspendOnSuspendedIsDisabled,Pass
+banking.AdminPageTest,appealOnClosedIsDisabled,Pass
+banking.AdminPageTest,closeVerifiedChangesStatus,Pass
+banking.AdminPageTest,suspendIsSavedToSharedStorage,Pass
+banking.AdminPageTest,verifySuspendedIsBlocked,Pass
+banking.ClientControllerIntegrationTest,mockitoHandleWithdrawalDelegation,Pass
+banking.ClientControllerIntegrationTest,transferOverLimitReturnsExactMessage,Pass
+banking.ClientControllerIntegrationTest,withdrawalSuccessUpdatesBalance,Pass
+banking.ClientControllerIntegrationTest,depositFailurePaths,Pass
+banking.ClientControllerIntegrationTest,transferFailurePaths,Pass
+banking.ClientControllerIntegrationTest,accountServiceGuardsAndUnmodifiableList,Pass
+banking.ClientControllerIntegrationTest,decimalDailyTransferPrecision,Pass
+banking.ClientControllerIntegrationTest,transferAtExactLimitSucceeds,Pass
+banking.ClientControllerIntegrationTest,mockitoHandleTransferAndConstructorGuards,Pass
+banking.ClientControllerIntegrationTest,depositSuccessUpdatesBalance,Pass
+banking.ClientControllerIntegrationTest,withdrawalFailurePaths,Pass
+banking.ClientControllerIntegrationTest,cumulativeDailyLimitAndNextDayReset,Pass
+banking.ClientControllerIntegrationTest,stateTransitionPropagatesThroughController,Pass
+banking.ClientControllerIntegrationTest,mockitoHandleDepositDelegation,Pass
+banking.CreditScoreServiceTest,LowerBoundaryValid,Pass
+banking.CreditScoreServiceTest,UpperBoundaryValid,Pass
+banking.CreditScoreServiceTest,SuspendedReturnsFalse,Pass
+banking.CreditScoreServiceTest,ScoreAboveRangeThrows,Pass
+banking.CreditScoreServiceTest,HighValueLowScoreDenied,Pass
+banking.CreditScoreServiceTest,HighValueScore600Allowed,Pass
+banking.CreditScoreServiceTest,Amount500LowScoreAllowed,Pass
+banking.CreditScoreServiceTest,ClosedInvalidScoreReturnsFalseWithoutException,Pass
+banking.CreditScoreServiceTest,Amount500NotHighValue,Pass
+banking.CreditScoreServiceTest,ScoreBelowRangeThrows,Pass
+banking.CreditScoreServiceTest,ClosedReturnsFalse,Pass
+banking.DashboardPageTest,malformedSnapshotIsPreservedAndReported,Pass
+banking.DashboardPageTest,validTransferUpdatesBalanceAndShowsNotification,Pass
+banking.DashboardPageTest,moreThanTwoDecimalPlacesIsRejected,Pass
+banking.DashboardPageTest,hugeValueAndZeroTransferAreRejected,Pass
+banking.DashboardPageTest,nonNumericAmountShowsError,Pass
+banking.DashboardPageTest,transferEnforcesDailyLimitAndShowsExactSpecMessage,Pass
+banking.DashboardPageTest,adminSuspensionLocksOpenDashboard,Pass
+banking.DashboardPageTest,suspendedStatusIsOrangeAndWithdrawTransferDisabled,Pass
+banking.DashboardPageTest,closedStatusIsRedAndAllButtonsDisabled,Pass
+banking.DashboardPageTest,validWithdrawUpdatesBalanceAndShowsNotification,Pass
+banking.DashboardPageTest,twoClientsHaveIndependentSessions,Pass
+banking.DashboardPageTest,simulatedClickThroughControllerMatchesBrowser,Pass
+banking.DashboardPageTest,validDepositUpdatesBalanceAndShowsNotification,Pass
+banking.DashboardPageTest,negativeAmountShowsErrorAndBlocksDeposit,Pass
+banking.DashboardPageTest,receiverHistoryAndCreditDenial,Pass
+banking.DashboardPageTest,verifiedStatusIsGreenAndAllButtonsEnabled,Pass
+banking.DashboardPageTest,unverifiedStatusIsDistinctAndAllButtonsDisabled,Pass
+banking.DashboardPageTest,zeroAmountShowsErrorAndBlocksWithdraw,Pass
+banking.DashboardPageTest,invalidQueryAccountDoesNotPoisonActiveAccount,Pass
+banking.DashboardPageTest,viewStatementShowsRecentTransactions,Pass
+banking.LoginPageTest,passwordOfFourCharactersIsAccepted,Pass
+banking.LoginPageTest,rejectsUnknownPasswordRoleMismatchAndUnknownId,Pass
+banking.LoginPageTest,clientRoutesToDashboardAndSelectsLoggedInAccount,Pass
+banking.LoginPageTest,adminRoutesToAdminPage,Pass
+banking.LoginPageTest,rejectsNondigitsAndPaddedIds,Pass
+banking.LoginPageTest,passwordOfEightCharactersIsAccepted,Pass
+banking.LoginPageTest,"showsExpectedError(String, String, String, String)[1]",Pass
+banking.LoginPageTest,"showsExpectedError(String, String, String, String)[2]",Pass
+banking.LoginPageTest,"showsExpectedError(String, String, String, String)[3]",Pass
+banking.LoginPageTest,"showsExpectedError(String, String, String, String)[4]",Pass
+banking.LoginPageTest,"showsExpectedError(String, String, String, String)[5]",Pass
+banking.LoginPageTest,"showsExpectedError(String, String, String, String)[6]",Pass
+banking.LoginPageTest,"showsExpectedError(String, String, String, String)[7]",Pass
+banking.LoginPageTest,"showsExpectedError(String, String, String, String)[8]",Pass
+banking.LoginPageTest,"showsExpectedError(String, String, String, String)[9]",Pass
+banking.RevisionTest,sharedLedger,Pass
+banking.RevisionTest,centsAndRegistration,Pass
+banking.RevisionTest,statesAndOverflows,Pass
+banking.RevisionTest,highValueInvalidRequestsHaveNoSideEffects,Pass
+banking.RevisionTest,creditAcrossWorkflows,Pass
+banking.RevisionTest,scoreAndMetricsEdges,Pass
+banking.StateBasedTest,"legalSpecTransitionsSucceed(String, String, String)[1]",Pass
+banking.StateBasedTest,"legalSpecTransitionsSucceed(String, String, String)[2]",Pass
+banking.StateBasedTest,"legalSpecTransitionsSucceed(String, String, String)[3]",Pass
+banking.StateBasedTest,"legalSpecTransitionsSucceed(String, String, String)[4]",Pass
+banking.StateBasedTest,"legalSpecTransitionsSucceed(String, String, String)[5]",Pass
+banking.StateBasedTest,"legalSpecTransitionsSucceed(String, String, String)[6]",Pass
+banking.StateBasedTest,suspendedLocksWithdrawAndTransfer,Pass
+banking.StateBasedTest,nullStatusAndTriggersHandledSafely,Pass
+banking.StateBasedTest,unresolvedViolationBanLifecycle,Pass
+banking.StateBasedTest,closedBlocksAllTransactions,Pass
+banking.StateBasedTest,rejectedOnboardingLifecycle,Pass
+banking.StateBasedTest,transferRejectsSelfNonFiniteAndNullTargetStatus,Pass
+banking.StateBasedTest,"illegalSpecTransitionsAreBlocked(String, String)[1]",Pass
+banking.StateBasedTest,"illegalSpecTransitionsAreBlocked(String, String)[2]",Pass
+banking.StateBasedTest,"illegalSpecTransitionsAreBlocked(String, String)[3]",Pass
+banking.StateBasedTest,"illegalSpecTransitionsAreBlocked(String, String)[4]",Pass
+banking.StateBasedTest,"illegalSpecTransitionsAreBlocked(String, String)[5]",Pass
+banking.StateBasedTest,"illegalSpecTransitionsAreBlocked(String, String)[6]",Pass
+banking.StateBasedTest,"illegalSpecTransitionsAreBlocked(String, String)[7]",Pass
+banking.StateBasedTest,"illegalSpecTransitionsAreBlocked(String, String)[8]",Pass
+banking.StateBasedTest,"illegalSpecTransitionsAreBlocked(String, String)[9]",Pass
+banking.StateBasedTest,"illegalSpecTransitionsAreBlocked(String, String)[10]",Pass
+banking.StateBasedTest,"illegalSpecTransitionsAreBlocked(String, String)[11]",Pass
+banking.StateBasedTest,"illegalSpecTransitionsAreBlocked(String, String)[12]",Pass
+banking.StateBasedTest,"illegalSpecTransitionsAreBlocked(String, String)[13]",Pass
+banking.StateBasedTest,"illegalSpecTransitionsAreBlocked(String, String)[14]",Pass
+banking.StateBasedTest,closedBlocksLegacyAndInvalidTriggers,Pass
+banking.StateBasedTest,"legacyTriggerAliasesStillWork(String, String, String)[1]",Pass
+banking.StateBasedTest,"legacyTriggerAliasesStillWork(String, String, String)[2]",Pass
+banking.StateBasedTest,"legacyTriggerAliasesStillWork(String, String, String)[3]",Pass
+banking.StateBasedTest,"legacyTriggerAliasesStillWork(String, String, String)[4]",Pass
+banking.StateBasedTest,unknownStatusAndAtomicTransferFailure,Pass
+banking.StateBasedTest,verifiedPermitsAllTransactions,Pass
+banking.StateBasedTest,fullAccountLifecycleJourney,Pass
+banking.StateBasedTest,registerCreatesUnverifiedAccount,Pass
+banking.StateBasedTest,unverifiedBlocksAllTransactions,Pass
+banking.TransactionProcessorSpecCheck,sectionERequiresExceptionAbove850,Pass
+banking.TransactionProcessorSpecCheck,sectionERequiresExceptionBelow300,Pass
+banking.TransactionProcessorSpecCheck,sectionERejectsSuspendedEvenAt100,Pass
+banking.TransactionProcessorTest,ordinaryTransactionIsAccepted,Pass
+banking.TransactionProcessorTest,closedStopsValidation,Pass
+banking.TransactionProcessorTest,score600Above500IsAccepted,Pass
+banking.TransactionProcessorTest,upperEndpointIsAccepted,Pass
+banking.TransactionProcessorTest,score599At500IsAccepted,Pass
+banking.TransactionProcessorTest,score600At500IsAccepted,Pass
+banking.TransactionProcessorTest,negativeIsRejected,Pass
+banking.TransactionProcessorTest,score299ThrowsAt100,Pass
+banking.TransactionProcessorTest,lowerEndpointIsAccepted,Pass
+banking.TransactionProcessorTest,zeroIsRejected,Pass
+banking.TransactionProcessorTest,score851ThrowsAt100,Pass
+banking.TransactionProcessorTest,suspendedAt100IsDeniedBeforeLowScore,Pass
+banking.TransactionProcessorTest,suspendedAbove100IsRejected,Pass
+banking.TransactionProcessorTest,suspendedAt100IsDenied,Pass
+banking.TransactionProcessorTest,score599Above500IsRejected,Pass

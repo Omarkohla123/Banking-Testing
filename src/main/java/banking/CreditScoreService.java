@@ -9,7 +9,7 @@ public class CreditScoreService {
 
     public boolean check(int creditScore, double amount, String accountStatus) {
         // Check 1: account state first
-        if (accountStatus.equals("Closed") || accountStatus.equals("Suspended")) {
+        if (!"Verified".equals(accountStatus)) {
             return false;
         }
         // Check 2: score range
@@ -17,6 +17,7 @@ public class CreditScoreService {
             throw new IllegalArgumentException(
                     "Invalid credit score. Score must be between 300 and 850.");
         }
+        if (!Double.isFinite(amount) || amount <= 0) return false;
         // Check 3: threshold (Verified only)
         if (amount <= HIGH_VALUE_AMOUNT) {
             return true;
@@ -25,7 +26,7 @@ public class CreditScoreService {
     }
 
     public String denialMessage(int creditScore, double amount, String accountStatus) {
-        if (accountStatus.equals("Verified")
+        if ("Verified".equals(accountStatus)
                 && amount > HIGH_VALUE_AMOUNT
                 && creditScore >= MIN_SCORE
                 && creditScore < HIGH_VALUE_THRESHOLD) {

@@ -1,4 +1,12 @@
 \section{Conclusion}
-\label{sec:conclusion}
+The original account and validator tests covered every measured branch in those classes, yet five separate checks exposed violations of the written rules. Keeping those results made it possible to distinguish a change in the rules being tested from an accidental regression. For example, blocking a suspended deposit removed one failure from mutant M3 while four other cases still detected it.
 
-\todo{Team: After all sections are filled, summarize total test count, mutation score, final JaCoCo branch coverage, key defects resolved vs.\ escalated to the TA, and main lessons learned from combining black-box, white-box, mutation, UI, state-based, integration, and TDD testing.}
+The final run passed 180 tests including the five specification checks, 36 state cases, 14 controller integration cases and 46 browser cases. Both mutation experiments killed all seven selected mutants. The credit replay showed why checking successful requests alone would have missed six defects in the permissive stub.
+
+\subsection{Limits of the evidence}
+Credentials and scores are classroom fixtures. The Java controller accepts an injectable score source and defaults to 700. The browser stores its own data locally and depends on browser support for Web Locks to serialize concurrent writes. Its role checks simulate access control. It has no trusted authentication server or durable audit service. The tests do not validate real identity documents, fee payments, external credit data or concurrent banking infrastructure.
+
+The main remaining interpretation is whether a suspended account can receive money. This submission follows the view-only rule for all credits. A different interpretation would affect BB07, ST30, the UI controls, the incoming-transfer checks and M3's failure count.
+
+\subsection{Reproducing the evidence}
+Run \texttt{mvn clean test} from the project root. The two optional commands \texttt{python mutants/run.py} and \texttt{python docs/tdd/replay.py} isolate the intentional failures from regression testing. The repository README maps each command to its evidence.

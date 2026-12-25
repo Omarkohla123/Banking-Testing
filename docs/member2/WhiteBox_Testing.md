@@ -1,3 +1,5 @@
+> Original implementation only. See the [revised comparison](README.md) and [team report](../report/main.pdf) for the submitted behavior.
+
 # Section B | White-box testing
 
 The graphs describe normal control flow in [Account.java](../../src/main/java/banking/Account.java) and [TransactionProcessor.java](../../src/main/java/banking/TransactionProcessor.java) at 612ee62. They assume ordinary finite amounts and non-null status strings. Null transfer targets are explicitly tested. Implicit exceptions, concurrent changes, overridden methods and the internals of called methods are outside these graphs. A null status can throw at `.equals`. No guard for it appears in the code.
@@ -99,8 +101,8 @@ One independent basis in discovery order is **P8, P1, P2, P3, P4, P7, P6**. Each
 
 ## Additional class branches
 
-Member 1 already covered deposit and withdrawal. Its three transfer boundary tests left six transfer outcomes uncovered. WB28–29 reach the nonpositive rejection, WB31 the insufficient-funds rejection, WB32–33 both source rejections and WB34–35 both target rejections. WB27 and WB30 check movement at the limit and rejection above it.
+The original AccountTest suite covered deposit and withdrawal. Its three transfer boundary tests left six transfer outcomes uncovered. WB28–29 reach the nonpositive rejection, WB31 the insufficient-funds rejection, WB32–33 both source rejections and WB34–35 both target rejections. WB27 and WB30 check movement at the limit and rejection above it.
 
-WB36–43 cover the remaining 11 branches of `updateStatus` (lines 52–70). S1/S2 take Verify with its guard true/false, S3/S4 do the same for Violation, S5 selects AdminAction, S6/S7 cover Appeal and S8 uses default. Five switch outcomes plus six guard outcomes give 11. This is the minimum of one call per unconditional arm and two per guarded arm. The state matrix and transition suite remain with Member 4.
+WB36–43 cover the remaining 11 branches of `updateStatus` (lines 52–70). S1/S2 take Verify with its guard true/false, S3/S4 do the same for Violation, S5 selects AdminAction, S6/S7 cover Appeal and S8 uses default. Five switch outcomes plus six guard outcomes give 11. This is the minimum of one call per unconditional arm and two per guarded arm.
 
 The four graphs cover all normal feasible routes under the stated assumptions by input analysis. The [coverage report](Coverage_Report.txt) independently measures branch outcomes. Neither establishes correctness for every possible input.

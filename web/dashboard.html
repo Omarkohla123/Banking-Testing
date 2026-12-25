@@ -38,10 +38,7 @@
             Remaining daily transfer limit:
             <strong id="remainingLimit">$1000.00</strong>
         </div>
-        <div class="switcher">
-            <label for="accountSelect" style="display:inline;font-weight:normal;">Active Account:</label>
-            <select id="accountSelect"></select>
-        </div>
+        <p>Demo credit score <strong id="score"></strong></p>
     </div>
 
     <!-- Transaction Panel -->
@@ -57,6 +54,7 @@
             <button id="depositBtn" type="button" class="btn-deposit">Deposit</button>
             <button id="withdrawBtn" type="button" class="btn-withdraw">Withdraw</button>
             <button id="transferBtn" type="button" class="btn-transfer">Transfer</button>
+            <button id="loanBtn" type="button" class="btn-secondary">Check loan eligibility</button>
             <button id="viewStatementBtn" type="button" class="btn-secondary">View Statement</button>
         </div>
 
@@ -69,7 +67,7 @@
                 <thead>
                 <tr>
                     <th>Type</th>
-                    <th>Target</th>
+                    <th>Counterparty</th>
                     <th>Amount</th>
                     <th>Balance After</th>
                 </tr>
@@ -82,6 +80,7 @@
 
 <script src="bank.js"></script>
 <script>
+    if (!BankStore.guard('client')) throw new Error('Client login required');
     function clearMessages() {
         document.getElementById('errorMsg').textContent = '';
         var notif = document.getElementById('notification');
@@ -103,24 +102,13 @@
         notif.textContent = msg;
     }
 
-    function renderAccountSelect(accounts, activeNum) {
-        var select = document.getElementById('accountSelect');
-        select.innerHTML = '';
-        accounts.forEach(function (acc) {
-            var opt = document.createElement('option');
-            opt.value = acc.accountNumber;
-            opt.textContent = acc.accountNumber + ' - ' + acc.ownerName + ' (' + acc.status + ')';
-            if (acc.accountNumber === activeNum) opt.selected = true;
-            select.appendChild(opt);
-        });
-    }
-
     function applyStatusUI(status) {
         var badge = document.getElementById('statusLabel');
         var depositBtn = document.getElementById('depositBtn');
         var withdrawBtn = document.getElementById('withdrawBtn');
         var transferBtn = document.getElementById('transferBtn');
 
+        document.getElementById('loanBtn').disabled = status !== 'Verified';
         badge.textContent = status;
         badge.className = '';
 
@@ -131,7 +119,7 @@
             transferBtn.disabled = false;
         } else if (status === 'Suspended') {
             badge.classList.add('status-suspended');
-            depositBtn.disabled = false;
+            depositBtn.disabled = true;
             withdrawBtn.disabled = true;
             transferBtn.disabled = true;
         } else if (status === 'Unverified') {
@@ -190,7 +178,7 @@
         document.getElementById('remainingLimit').textContent =
             BankStore.formatCurrency(BankStore.getRemainingDailyTransferLimit(acc.accountNumber));
         applyStatusUI(acc.status);
-        renderAccountSelect(accounts, acc.accountNumber);
+
 
         if (document.getElementById('statementPanel').classList.contains('open')) {
             renderStatement(acc.accountNumber);
@@ -202,48 +190,18 @@
         return BankStore.getActiveAccountNumber(accounts);
     }
 
-    document.getElementById('accountSelect').addEventListener('change', function () {
-        BankStore.setActiveAccount(this.value);
-        clearMessages();
-        render();
-    });
-
-    document.getElementById('depositBtn').addEventListener('click', function () {
-        clearMessages();
-        var result = BankStore.deposit(activeAccount(), document.getElementById('amount').value);
-        render();
-        if (result.ok) {
-            showSuccess(result.message);
-        } else {
-            showError(result.message);
-        }
-    });
-
-    document.getElementById('withdrawBtn').addEventListener('click', function () {
-        clearMessages();
-        var result = BankStore.withdraw(activeAccount(), document.getElementById('amount').value);
-        render();
-        if (result.ok) {
-            showSuccess(result.message);
-        } else {
-            showError(result.message);
-        }
-    });
-
-    document.getElementById('transferBtn').addEventListener('click', function () {
-        clearMessages();
-        var result = BankStore.transfer(
-            activeAccount(),
-            document.getElementById('targetAccount').value,
-            document.getElementById('amount').value
-        );
-        render();
-        if (result.ok) {
-            showSuccess(result.message);
-        } else {
-            showError(result.message);
-        }
-    });
+    for (const operation of ['deposit','withdraw','transfer','loan']) {
+        document.getElementById(operation + 'Btn').addEventListener('click', async () => {
+            clearMessages();
+            const amount = document.getElementById('amount').value;
+            const result = operation === 'transfer'
+                ? await BankStore.transfer(activeAccount(),document.getElementById('targetAccount').value,amount)
+                : await BankStore[operation](activeAccount(),amount);
+            render();
+            if (result.ok) showSuccess(result.message);
+            else showError(result.message);
+        });
+    }
 
     document.getElementById('viewStatementBtn').addEventListener('click', function () {
         var panel = document.getElementById('statementPanel');

@@ -63,18 +63,38 @@ class LoginPageTest {
     }
 
     @Test void passwordOfEightCharactersIsAccepted() {
-        fill("ACC-1001", "abcd1234", "client");
+        fill("ACC-1002", "Pass9999", "client");
         assertTrue(driver.getCurrentUrl().endsWith("dashboard.html"));
     }
 
     @Test void clientRoutesToDashboardAndSelectsLoggedInAccount() {
-        fill("ACC-1002", "Pass99", "client");
+        fill("ACC-1002", "Pass9999", "client");
         assertTrue(driver.getCurrentUrl().endsWith("dashboard.html"));
         assertEquals("ACC-1002", driver.findElement(By.id("accountNumber")).getText());
     }
 
     @Test void adminRoutesToAdminPage() {
-        fill("ACC-1001", "ab12", "admin");
+        fill("ACC-9000", "Admin123", "admin");
         assertTrue(driver.getCurrentUrl().endsWith("admin.html"));
+    }
+
+    @Test void rejectsUnknownPasswordRoleMismatchAndUnknownId() throws Exception {
+        for (String[] row : new String[][]{{"ACC-1001","xxxx","client"},{"ACC-1001","ab12","admin"},{"ACC-9999","abcd","client"}}) {
+            driver.navigate().refresh();
+            fill(row[0],row[1],row[2]);
+            assertEquals("Invalid demo credentials or role.",driver.findElement(By.id("error")).getText());
+            assertTrue(driver.getCurrentUrl().endsWith("login.html"));
+        }
+        BrowserFixture.screenshot(driver,"login");
+        driver.get(new File("web/admin.html").toURI().toString());
+        new org.openqa.selenium.support.ui.WebDriverWait(driver,java.time.Duration.ofSeconds(4))
+            .until(d -> d.getCurrentUrl().endsWith("login.html"));
+    }
+    @Test void rejectsNondigitsAndPaddedIds() {
+        for(String id : new String[]{"ACC-ABCD"," ACC-1001 "}) {
+            driver.navigate().refresh();
+            fill(id,"ab12","client");
+            assertEquals("Invalid format. Expected format: ACC-XXXX.",driver.findElement(By.id("error")).getText());
+        }
     }
 }

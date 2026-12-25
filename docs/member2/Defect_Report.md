@@ -1,4 +1,6 @@
-# Member 2 | Defect report
+> Original implementation only. See the [revised comparison](README.md) and [team report](../report/main.pdf) for the submitted behavior.
+
+# Defect report
 
 ## Evidence and scope
 
@@ -36,19 +38,19 @@ WB11 and WB14 returned true. WB45 and WB46 failed because no exception was throw
 
 **Suggested resolution.** If these rules apply, validate the inclusive range after the state check and before the high-value decision. Preserve the specified exception type and text. Confirm where the separate §7 rule 3 denial message belongs since this method returns only a Boolean.
 
-## Confirmed Account defects reproduced with Member 1's tests
+## Confirmed Account defects reproduced with the original specification tests
 
-Guidelines §3 expressly prohibits both operations on Unverified accounts. Each reproduction uses a fresh `new Account("ACC-1004", 1000, "Unverified")`. These are Member 1's existing cases. Their assertions measure the return value only.
+Guidelines §3 expressly prohibits both operations on Unverified accounts. Each reproduction uses a fresh `new Account("ACC-1004", 1000, "Unverified")`. The assertions measure the return value only.
 
 ID | Affected method | Steps and input | Expected | Measured | Existing test in AccountSpecDefectTest | Suggested correction
 ---|---|---|---|---|---|---
 AC-01 | Account.deposit, line 18 | Construct as above, call deposit(100), compare to false | false, unchanged funds | true | depositToUnverifiedShouldFail | Reject Unverified before crediting
 AC-02 | Account.withdraw, line 26 | Construct as above, call withdraw(100), compare to false | false, unchanged funds | true | withdrawFromUnverifiedShouldFail | Reject Unverified before debiting
 
-The account can move money before verification because neither guard checks Unverified. Member 4 can reference these results in the combined report without counting them twice.
+The account can move money before verification because neither guard checks Unverified.
 
 ## Other source observations for coordination
 
-- The §3 description “view-only” for Suspended accounts is ambiguous about deposits. §2 explicitly disables withdrawal and transfer. Account allows deposits while Suspended, as Member 1's passing `depositToSuspendedIsAllowedByCode` demonstrates. Clarify the deposit policy before classifying it.
-- Guidelines §3 uses AdminVerify, AdminReject and AdminClose. The current switch uses Verify and AdminAction for verification and closure and has no explicit AdminReject. Member 4 owns state conformance.
-- Guidelines §4 describes per-day and per-transfer limits. Account checks a supplied limit per call. ClientController supplies 1000 and tracks no daily total. Its failure string interpolates 1000.0 instead of 1,000.00. These are observations from code inspection for Member 4's integration work, without a separate execution claim.
+- The §3 description “view-only” for Suspended accounts is ambiguous about deposits. §2 explicitly disables withdrawal and transfer. Account allows deposits while Suspended, as the passing `depositToSuspendedIsAllowedByCode` demonstrates. Clarify the deposit policy before classifying it.
+- Guidelines §3 uses AdminVerify, AdminReject and AdminClose. The current switch uses Verify and AdminAction for verification and closure and has no explicit AdminReject.
+- Guidelines §4 describes per-day and per-transfer limits. Account checks a supplied limit per call. ClientController supplies 1000 and tracks no daily total. Its failure string interpolates 1000.0 instead of 1,000.00. These are observations from code inspection, without a separate execution claim.

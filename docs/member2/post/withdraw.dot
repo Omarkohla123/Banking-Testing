@@ -1,0 +1,21 @@
+digraph G {
+graph [ranksep=.18,nodesep=.18,bgcolor=white];
+node [fontname="DejaVu Sans",fontsize=12,shape=oval,color="#25446b",style=filled,fillcolor="#edf4fb",height=.30];
+edge [fontname="DejaVu Sans",fontsize=10,color="#37516a",arrowsize=.65];
+start [label="Entry"]; start -> c1;
+end [label="Exit"]; fail [shape=box,label="Return false",fillcolor="#ffe9dc"];
+ok [shape=box,label="Debit balance / true",fillcolor="#d7f6ea"];
+fail -> end; ok -> end;
+c1 [shape=diamond,label="1. Status other than Verified?"];
+c1 -> c2 [label="F",weight=12];
+c1 -> fail [label="T"];
+c2 [shape=diamond,label="2. Invalid money?"];
+c2 -> c3 [label="F",weight=12];
+c2 -> fail [label="T"];
+c3 [shape=diamond,label="3. Amount at most zero?"];
+c3 -> c4 [label="F",weight=12];
+c3 -> fail [label="T"];
+c4 [shape=diamond,label="4. Debit above balance?"];
+c4 -> ok [label="F",weight=12];
+c4 -> fail [label="T"];
+}

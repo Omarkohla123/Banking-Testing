@@ -1,3 +1,5 @@
+> Historical team snapshot before the final repairs. For the revised state policy, ledger, diagrams and results see [sections 5 and 7](../report/main.pdf).
+
 # Member 4 — Section D: State-Based Testing
 
 ## 1. Account Lifecycle State Diagram (Guidelines §3)

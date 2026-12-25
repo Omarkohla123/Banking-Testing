@@ -1,3 +1,5 @@
+> Historical team snapshot before the final repairs. For the revised state policy, ledger, diagrams and results see [sections 5 and 7](../report/main.pdf).
+
 # Member 4 Implementation Walkthrough (For Dr. Islam El-Maddah)
 
 **Course:** Software Testing, Verification and Validation (CSE341, CSE338, CSE225) — Fall 2026  

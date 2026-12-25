@@ -1,28 +1,26 @@
 \section{Introduction}
 \label{sec:intro}
+We tested a banking prototype with a Java transaction model and three browser pages. \texttt{Account} handles balances and state transitions. \texttt{AccountService} stores accounts and daily totals. \texttt{ClientController} coordinates requests, and \texttt{TransactionProcessor} checks funded requests using the credit service. The browser simulates the same rules with local fixtures. A Selenium test passes a click to the Java controller and compares outcomes.
 
-\todo{Member 4 / Team: Write a concise 1--2 paragraph overview of the banking software under test, its core modules (\texttt{Account}, \texttt{AccountService}, \texttt{ClientController}, \texttt{TransactionProcessor}), and the three web pages (\texttt{login.html}, \texttt{dashboard.html}, \texttt{admin.html}).}
-
-\subsection{Project Scope \& Test ID Conventions}
-
-\begin{table}[H]
-  \centering
-  \caption{Unified test identifier prefixes and section ownership.}
-  \begin{tabular}{@{} l l l l @{}}
-    \toprule
-    \textbf{Prefix} & \textbf{Testing Type} & \textbf{Rubric Weight} & \textbf{Owner} \\
-    \midrule
-    \texttt{BB}  & Black-Box Testing (EP \& BVA) & Black \& White Box (15\%) & Member 1 \\
-    \texttt{WB}  & White-Box Testing (CFG \& Coverage) & Black \& White Box (15\%) & Member 2 \\
-    \texttt{MT}  & Mutation Testing (Tasks 1--4) & Mutation Testing (10\%) & Members 1, 2, 3 \\
-    \texttt{UI}  & UI Testing (Login, Dashboard, Admin) & UI Testing (15\%) & Members 1, 3, 5 \\
-    \texttt{ST}  & State-Based Testing & State-Based Testing (20\%) & Member 4 \\
-    \texttt{IT}  & Integration Testing & Integration / Docs & Member 4 \\
-    \texttt{TDD} & Test-Driven Development (Credit Score) & TDD Implementation (25\%) & Member 5 \\
-    \bottomrule
-  \end{tabular}
+\subsection{How to read the results}
+\begin{table}[H]\centering\small
+\caption{Separate test populations and observations.}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{4.6cm}p{6.9cm}@{}}\toprule
+Version & Scope & Result \\\midrule
+Original & Production code 612ee62, tests at 5f76f11 & 62 passes in the coverage run. Five separate specification checks failed. \\
+Merged & Team snapshot 4c8398a & 162 default tests passed. Three additional validator checks failed. JaCoCo recorded 143/147 branches. \\
+Revised & Submitted sources & 180 tests passed, including all five specification checks and 46 browser tests. \\
+\bottomrule\end{tabular}
 \end{table}
+Each version has its own denominators. We retained the original graphs and mutation copies so that a later repair cannot erase a finding. In the case tables, Pass means that the observed values matched the stated expectations for every assertion in that case.
 
-\subsection{Tools \& Environment}
+\subsection{Requirements and assumptions}
+We refer to \emph{Software Testing Term Project Guidelines, Fall 2026} as G and \emph{Term Project, Fall 2026} as T. Numbers denote PDF pages.
+\begin{itemize}[leftmargin=*,nosep]
+\item G2 and T8 describe Suspended as view-only. G1 specifically disables withdrawal and transfer. The T4 example still accepts deposits. We chose to block all balance changes, including incoming credits, while suspended.
+\item The G2 transition matrix and T9 appeal scenario take precedence over the simplified T2 picture. A violation suspends a Verified account. Admin events represent completed business checks such as identity review, a policy breach or payment of an appeal fee.
+\item G3--4 give inclusive score bounds of 300 and 850. Account status takes priority. Approval above 500 requires a score of at least 600 and does not waive balance or transfer limits. The demo caps balances at $10^{12}$ to preserve distinct cents across its public numeric interfaces.
+\end{itemize}
 
-\todo{Confirm final tool versions used across the team (e.g., Java 17 target, Maven 3.9.x, JUnit 5.10.2, Mockito 5.25.0, Selenium 4.21.0, JaCoCo 0.8.14, Chrome headless).}
+\subsection{Tools and assessment scope}
+We ran Maven 3.9.11 with JDK 21 targeting Java 17, JUnit 5.10.2, Mockito 5.25.0, JaCoCo 0.8.14, Selenium 4.21.0 and headless Chrome 159. T12 assigns 15\% jointly to black-box and white-box testing, 10\% to mutation testing, 15\% to UI testing, 20\% to state testing, 25\% to TDD and 15\% to documentation. The four mutation tasks carry 4, 6, 5 and 5 raw marks.

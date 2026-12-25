@@ -1,0 +1,72 @@
+\section{Mutation results and dashboard tests}
+\label{sec:mutation}
+\subsection{Tasks 3 and 4}
+We ran two independent experiments with \texttt{python mutants/run.py}. Each build used a clean Maven directory, one Account implementation and its matching 19-test suite. Both unchanged classes passed 19/19. Each mutant differs from its own baseline by one line. A failed assertion kills a mutant. Compilation failures, skipped tests and test errors invalidate the run.
+
+\begin{table}[H]\centering\small
+\caption{Killed mutants in both runs, failure counts and detecting cases.}
+\begin{tabular}{@{}llrrl@{}}\toprule
+ID & Revised edit & Original & Revised & Detecting cases \\\midrule
+M1 & Accept zero deposit & 1 & 1 & BB03 \\
+M2 & Permit Closed deposit & 1 & 1 & BB06 \\
+M3 & Subtract deposit & 5 & 4 & BB01, 05, 17, 18 and originally 07 \\
+M4 & Reject exact balance & 1 & 1 & BB10 \\
+M5 & Permit suspended debit & 1 & 1 & BB13 \\
+M6 & Add withdrawal & 3 & 3 & BB08, 10, 12 \\
+M7 & Remove sign guard & 2 & 2 & BB15, 16 \\
+\bottomrule\end{tabular}
+\end{table}
+Table~\ref{tab:whitebox-inputs} gives a distinguishing input and the expected return and balance for each copy. In the revision, M2 and M5 add specific exceptions to the Verified guard. M3 and M6 exchange decimal addition and subtraction. Each copy still produces a distinguishable result, so none is equivalent.
+\[
+ S_{\rm original}=\frac{7}{7-0}\times100=100\% \qquad
+ S_{\rm revised}=\frac{7}{7-0}\times100=100\%
+\]
+The score counts killed mutants. Multiple failed tests still contribute one kill. The change from five to four failures for M3 isolates the new BB07 policy. A suspended deposit now exits before the changed arithmetic. Both transfer tests still kill M3 because they inspect the destination balance. These scores describe only the seven selected changes. The complete method names appear in \texttt{docs/mutation\_runs.csv}.
+
+\subsection{Dashboard test design}
+We used fresh headless Chrome sessions and checked the visible result after each operation. A new tab shares account records while retaining a separate session. The cases use the accounts' last four digits. The default fixture starts 1001 at 1000 with a daily allowance of 1000, and 2001 at 500 with a credit score of 599.
+\clearpage
+\begin{table}[H]\centering\small
+\caption{Dashboard cases in \texttt{DashboardPageTest}.}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{5.4cm}>{\raggedright\arraybackslash}p{7.6cm}l@{}}\toprule
+ID & Input and setup & Expected and observed behavior & Result \\\midrule
+D01 & Verified 1001 & Green badge, transaction buttons enabled & Pass \\
+D02 & Suspended 1002 & Orange, deposit, withdrawal and transfer disabled & Pass \\
+D03 & Closed 1003 & Red, transaction buttons disabled & Pass \\
+D04 & Unverified 1004 & Distinct badge, transaction buttons disabled & Pass \\
+D05 & Deposit $-50$ & Positive amount required, balance unchanged & Pass \\
+D06 & Withdraw 0 & Positive amount required, balance unchanged & Pass \\
+D07 & Deposit abc & Invalid amount error & Pass \\
+D08 & Deposit 0.001 & Two-decimal precision error & Pass \\
+D09 & Deposit 200 & Success and balance 1200 & Pass \\
+D10 & Withdraw 250 & Success and balance 750 & Pass \\
+D11 & Transfer 100 to 2001 & Balance and remaining allowance both 900 & Pass \\
+D12 & Send 600, deposit 1000, send 400.01 & Last request exceeds allowance by 0.01 and shows required transfer error & Pass \\
+D13 & Invalid query ID then deposit 50 & Session account remains active, balance 1050 & Pass \\
+D14 & Deposit 125 and open statement & Deposit row shows 125 and balance 1125 & Pass \\
+D15 & Admin suspends 1001 in second tab & Dashboard locks all four actions and rejects withdrawal and transfer calls & Pass \\
+D16 & Receive 100 as 2001 then request 500.01 & Row shows 1001 and 600. Withdrawal, transfer and loan show credit denial & Pass \\
+D17 & Deposit above cap, transfer zero & Range and transfer errors, balance 1000 & Pass \\
+D18 & Capture deposit click for 25.25 & Browser and Java both reach 1025.25 & Pass \\
+D19 & Open 1001 and 2001 in two tabs & First tab retains 1001 on reload & Pass \\
+D20 & Truncated JSON or empty accounts & Storage error, original data preserved & Pass \\
+\bottomrule\end{tabular}
+\end{table}
+\clearpage
+\subsection{UI defects and screenshots}
+The left images show the merged version at 4c8398a. The right images show the retest. The original unknown-ID input is also in \texttt{docs/ui/before}.
+\begin{figure}[H]\centering
+\includegraphics[width=.48\linewidth,height=.22\textheight,keepaspectratio]{../ui/before/login-output.png}\hfill
+\includegraphics[width=.48\linewidth,height=.22\textheight,keepaspectratio]{../ui/after/login.png}
+\caption{UI-01. ACC-9999 opened ACC-1001. Login now rejects the unknown account.}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.48\linewidth,height=.22\textheight,keepaspectratio]{../ui/before/admin.png}\hfill
+\includegraphics[width=.48\linewidth,height=.22\textheight,keepaspectratio]{../ui/after/admin.png}
+\caption{UI-02. Suspended 1002 could use Verify. Only Appeal can restore access now. A pending account has separate Verify and Reject actions.}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.48\linewidth,height=.22\textheight,keepaspectratio]{../ui/before/receiver.png}\hfill
+\includegraphics[width=.48\linewidth,height=.22\textheight,keepaspectratio]{../ui/after/statement.png}
+\caption{UI-03. The recipient row showed the sender's 900. It now shows the correct 600 and sender ID. The subsequent credit denial leaves that balance intact.}
+\end{figure}

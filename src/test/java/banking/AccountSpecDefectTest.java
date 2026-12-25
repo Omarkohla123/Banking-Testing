@@ -3,14 +3,10 @@ package banking;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * These tests follow the Guidelines (specification). Some are EXPECTED TO FAIL
- * on the provided code: each failure is a defect to report.
- * Do NOT give this class to Member 3 for the mutation runs.
- */
+/** Both checks failed on the original account and now run as regression tests. */
 class AccountSpecDefectTest {
 
-    // Guidelines: Unverified accounts cannot deposit or withdraw. The code allows both.
+    // Guidelines: Unverified accounts cannot deposit or withdraw. The starter allowed both.
     @Test void depositToUnverifiedShouldFail() {
         Account a = new Account("ACC-1004", 1000.0, "Unverified");
         assertFalse(a.deposit(100));

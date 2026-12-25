@@ -1,3 +1,5 @@
+> Historical team snapshot before the final repairs. For the revised state policy, ledger, diagrams and results see [sections 5 and 7](../report/main.pdf).
+
 # Member 4 — Integration Testing
 
 ## 1. Architecture & Testing Strategy

@@ -8,7 +8,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Member 4 — Section D: State-Based Testing.
+ * Section D: State-Based Testing.
  * Covers the Guidelines §3 State Transition Matrix (legal and illegal cells),
  * legacy trigger aliases, full lifecycle journeys, and state-dependent feature access.
  */
@@ -143,16 +143,16 @@ class StateBasedTest {
     }
 
     @Test
-    @DisplayName("ST30 | Suspended blocks withdraw and transfer while deposit follows Guidelines §2")
+    @DisplayName("ST30 | Suspended blocks withdraw and transfer and deposit under the view-only rule")
     void suspendedLocksWithdrawAndTransfer() {
         Account suspended = new Account("ACC-1002", 1000.0, Account.STATUS_SUSPENDED);
         Account verified = new Account("ACC-2001", 200.0, Account.STATUS_VERIFIED);
 
         assertFalse(suspended.withdraw(50.0));
         assertFalse(suspended.transfer(verified, 50.0, 1000.0));
-        assertTrue(suspended.deposit(100.0));
+        assertFalse(suspended.deposit(100.0));
 
-        assertEquals(1100.0, suspended.getBalance(), EPS);
+        assertEquals(1000.0, suspended.getBalance(), EPS);
         assertEquals(200.0, verified.getBalance(), EPS);
     }
 

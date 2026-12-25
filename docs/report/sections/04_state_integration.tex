@@ -1,14 +1,14 @@
-\section{State-Based Testing, Integration Testing \& Shared Web Layer (Member 4)}
-\label{sec:member4}
+\section{State-Based Testing, Integration Testing \& Shared Web Layer}
+\label{sec:state}
 
-This section documents the technical implementation and verification performed on branch \texttt{member4} (commit \texttt{5b995e0}): Section D (State-Based Testing), Integration Testing (\texttt{ClientController} $\rightarrow$ \texttt{AccountService} $\rightarrow$ \texttt{Account}), the shared web store (\texttt{web/style.css} and \texttt{web/bank.js}), and targeted bug fixes. To preserve teammate work, \texttt{TransactionProcessor.java} and \texttt{mutants/M1}--\texttt{M7/} were intentionally left unchanged.
+The state tests cover registration, individual transitions and complete journeys. The integration tests follow requests through the controller, service and accounts.
 
 % ------------------------------------------------------------
 \subsection{Section D: State-Based Testing}
 
 \subsubsection{Account Lifecycle \& State Transition Matrix}
 
-In \texttt{src/main/java/banking/Account.java}, lifecycle transitions are resolved by a single private method, \texttt{resolveTargetStatus(String trigger)}, shared by \texttt{canTransition(String)} and \texttt{updateStatus(String)}. This removes duplicate switch logic and dead \texttt{default} branches. The implementation supports all Guidelines \S 3 triggers (\texttt{AdminVerify}, \texttt{AdminReject}, \texttt{Violation}, \texttt{AdminClose}, \texttt{Appeal}) as well as legacy starter-code aliases (\texttt{Verify}, \texttt{AdminAction}) so Member 2's \texttt{AccountWhiteBoxTest} remains green. \texttt{Closed} is strictly terminal: every trigger and operation is rejected.
+In \texttt{src/main/java/banking/Account.java}, lifecycle transitions are resolved by a single private method, \texttt{resolveTargetStatus(String trigger)}, shared by \texttt{canTransition(String)} and \texttt{updateStatus(String)}. This removes duplicate switch logic and dead \texttt{default} branches. The implementation supports all Guidelines \S 3 triggers (\texttt{AdminVerify}, \texttt{AdminReject}, \texttt{Violation}, \texttt{AdminClose}, \texttt{Appeal}) as well as legacy starter-code aliases (\texttt{Verify}, \texttt{AdminAction}) for compatibility with the original test cases. \texttt{Closed} is strictly terminal: every trigger and operation is rejected.
 
 \begin{figure}[H]
   \centering
@@ -35,16 +35,16 @@ In \texttt{src/main/java/banking/Account.java}, lifecycle transitions are resolv
     \midrule
     \texttt{Unverified} & Blocked & Blocked & Blocked & Blocked \\
     \texttt{Verified}   & Allowed & Allowed & Allowed & Allowed \\
-    \texttt{Suspended}  & Allowed$^{\dagger}$ & Blocked & Blocked & Allowed \\
+    \texttt{Suspended}  & Blocked & Blocked & Blocked & Blocked \\
     \texttt{Closed}     & Blocked & Blocked & Blocked & Blocked \\
     \bottomrule
   \end{tabular}\par\vspace{5pt}
-  {\footnotesize\textcolor{muted}{$^{\dagger}$Guidelines \S 2 enables Deposit when Suspended while \S 3 calls the state ``view-only''; retained for compatibility with \texttt{AccountTest} and flagged for TA confirmation.}}
+
 \end{table}
 
 \subsubsection{State-Based Test Suite (\texttt{ST01}--\texttt{ST36})}
 
-All 36 JUnit 5 executions in \texttt{src/test/java/banking/StateBasedTest.java} passed (\texttt{36 run, 0 failed, 0 errors}).
+Boolean transition outcomes refer to \texttt{canTransition}. The void method \texttt{updateStatus} is checked by reading the resulting status. All 36 cases in \texttt{StateBasedTest} passed (\texttt{36 run, 0 failed, 0 errors}).
 
 {\footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -89,7 +89,7 @@ All 36 JUnit 5 executions in \texttt{src/test/java/banking/StateBasedTest.java} 
   ST27 & \texttt{null} status / \texttt{null} or unknown trigger & Various & No NPE; returns \texttt{false} & Pass \\
   ST28 & deposit / withdraw / transfer (src \& dst) & \texttt{Unverified} (1000) & All \texttt{false}; balances unchanged & Pass \\
   ST29 & deposit(100), withdraw(50), transfer(250) & \texttt{Verified} (1000$\rightarrow$200) & All \texttt{true}; bal 800 / 450 & Pass \\
-  ST30 & withdraw(50), transfer(50), deposit(100) & \texttt{Suspended} (1000) & W/T \texttt{false}; D \texttt{true} (1100) & Pass \\
+  ST30 & withdraw(50), transfer(50), deposit(100) & \texttt{Suspended} (1000) & All \texttt{false}, balance 1000 & Pass \\
   ST31 & deposit / withdraw / transfer (src \& dst) & \texttt{Closed} (1000) & All \texttt{false}; balances unchanged & Pass \\
   ST32 & self-transfer, \texttt{NaN}, \texttt{Infinity}, \texttt{null} dst status & \texttt{Verified} (1000) & All \texttt{false}; balances unchanged & Pass \\
   ST33 & Register $\rightarrow$ Verify $\rightarrow$ ops $\rightarrow$ Violation $\rightarrow$ Appeal $\rightarrow$ Close & \texttt{ACC-4001} (0) & All lifecycle rules hold & Pass \\
@@ -102,21 +102,9 @@ All 36 JUnit 5 executions in \texttt{src/test/java/banking/StateBasedTest.java} 
 % ------------------------------------------------------------
 \subsection{Integration Testing}
 
-Integration tests combine \textbf{real layered wiring} (\texttt{IT01}--\texttt{IT11}) with \textbf{Mockito-isolated delegation checks} (\texttt{IT12}--\texttt{IT14}). In \texttt{ClientController.java}, the \$1,000.00 daily limit is tracked cumulatively per \texttt{(LocalDate, accountNumber)} using an injectable \texttt{Clock} and \texttt{BigDecimal} arithmetic so fractional transfers (\texttt{333.33 + 333.33 + 333.34}) sum exactly to \texttt{1000.00} and reset automatically on the next day. The error string now matches Guidelines \S 4 exactly: \texttt{Transfer failed: Check status, balance, or transfer limit (\$1,000.00)}.
+IT01--11 use real objects. IT12--14 use Mockito to isolate delegation. The controller uses its injectable clock for the date and coordinates transfers on the shared service. The service stores decimal totals by source account and date. Two controllers using the same store cannot spend the same allowance twice. \texttt{RevisionTest} sends 800 twice against a funded source, observes one success and one rejection and verifies that 200 remains.
 
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=\textwidth]{integration_test_layers.png}
-  \caption{Real end-to-end integration (\texttt{IT01}--\texttt{IT11}) vs.\ Mockito-isolated delegation tests (\texttt{IT12}--\texttt{IT14}).}
-  \label{fig:it-layers}
-\end{figure}
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=\textwidth]{transfer_sequence_diagram.png}
-  \caption{Transfer integration sequence showing lookup, daily limit calculation, atomic \texttt{target.deposit()} check, and rollback path.}
-  \label{fig:transfer-seq}
-\end{figure}
+After lookup, the controller computes the remaining limit and checks credit for qualifying requests. The account credits the target before debiting the source. Only success updates the ledger. The message for a failed transfer due to amount, status, funds or limit is \texttt{Transfer failed: Check status, balance, or transfer limit (\$1,000.00)}.
 
 {\footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -150,42 +138,9 @@ Integration tests combine \textbf{real layered wiring} (\texttt{IT01}--\texttt{I
 }
 
 % ------------------------------------------------------------
-\subsection{Shared Web Architecture (\texttt{style.css} \& \texttt{bank.js})}
 
-To give all three pages a single synchronized source of truth without external dependencies, Member 4 implemented \texttt{web/style.css} and \texttt{web/bank.js} (\texttt{window.BankStore}). Existing \texttt{localStorage} keys (\texttt{banking\_accounts}, \texttt{active\_account}) remain backward-compatible with Member 3's dashboard while adding \texttt{banking\_audit\_log}, \texttt{banking\_daily\_transfers}, and \texttt{banking\_transactions}. Both \texttt{login.html} and \texttt{dashboard.html} were refactored onto these shared assets; Member 5's \texttt{admin.html} can invoke \texttt{transitionStatus()}, \texttt{getAuditLog()}, and trigger real-time dashboard lockouts via browser \texttt{storage} events.
+\subsection{Shared browser data and integration}
+Each tab keeps its login in session storage. All three pages use \texttt{bank.js} and the same local storage snapshot for accounts, totals, statements and admin events. A transfer creates a row for each party with that party's new balance. Updates use Web Locks where available. A storage event refreshes other tabs. Malformed records produce a visible error and are preserved.
 
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.96\textwidth]{shared_web_architecture.png}
-  \caption{Shared web layer connecting \texttt{login.html}, \texttt{dashboard.html}, and \texttt{admin.html} through \texttt{window.BankStore} and \texttt{localStorage}.}
-  \label{fig:web-arch}
-\end{figure}
-
-% ------------------------------------------------------------
-\subsection{Verification Summary \& JaCoCo Coverage}
-
-Maven dependencies \texttt{mockito-core} (\texttt{5.25.0}) and \texttt{jacoco-maven-plugin} (\texttt{0.8.14}) were updated in \texttt{pom.xml} to support JDK 25 bytecode while staying compatible with Java 17/21. Across all suites, \textbf{142/142 tests passed}:
-
-\begin{itemize}[leftmargin=*,noitemsep,topsep=4pt]
-  \item \textbf{Java suites (114/114):} \texttt{AccountTest} (19), \texttt{AccountSpecDefectTest} (2), \texttt{AccountWhiteBoxTest} (28), \texttt{TransactionProcessorTest} (15), \texttt{StateBasedTest} (36), and \texttt{ClientController\allowbreak IntegrationTest} (14).
-  \item \textbf{Selenium UI suites (28/28, headless Chrome):} \texttt{LoginPageTest} (13) and \texttt{DashboardPageTest} (15).
-\end{itemize}
-
-\begin{table}[H]
-  \centering
-  \caption{JaCoCo code coverage measured on branch \texttt{member4} (\texttt{target/site/jacoco/jacoco.csv}).}
-  \label{tab:jacoco-member4}
-  \resizebox{\textwidth}{!}{%
-  \begin{tabular}{@{} l r r r r @{}}
-    \toprule
-    \textbf{Class} & \textbf{Instructions} & \textbf{Branches} & \textbf{Lines} & \textbf{Methods} \\
-    \midrule
-    \texttt{banking.Account}              & 288 / 292 (98.63\%) & \textbf{87 / 87 (100.00\%)} & 67 / 69 (97.10\%) & 12 / 13 (92.31\%) \\
-    \texttt{banking.AccountService}       & \textbf{74 / 74 (100.00\%)} & \textbf{12 / 12 (100.00\%)} & \textbf{20 / 20 (100.00\%)} & \textbf{6 / 6 (100.00\%)} \\
-    \texttt{banking.ClientController}     & \textbf{161 / 161 (100.00\%)} & \textbf{16 / 16 (100.00\%)} & \textbf{40 / 40 (100.00\%)} & \textbf{9 / 9 (100.00\%)} \\
-    \texttt{banking.TransactionProcessor} & 33 / 36 (91.67\%) & \textbf{12 / 12 (100.00\%)} & 9 / 10 (90.00\%) & 1 / 2 (50.00\%) \\
-    \midrule
-    \textbf{Total} & \textbf{556 / 563 (98.76\%)} & \textbf{127 / 127 (100.00\%)} & \textbf{136 / 139 (97.84\%)} & \textbf{28 / 30 (93.33\%)} \\
-    \bottomrule
-  \end{tabular}}
-\end{table}
+The browser adapter captures a deposit click for ACC-1001 and sends the account and amount 25.25 to a Java controller with the same starting balance of 1000. Both implementations produced a success notification and a balance of 1025.25. This is a simulated integration test. The browser does not run a Java server.
+\input{sections/coverage}

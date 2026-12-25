@@ -1,0 +1,24 @@
+reconstructed stub 11 failures 6
+LowerBoundaryValid PASS
+UpperBoundaryValid PASS
+SuspendedReturnsFalse FAIL
+ScoreAboveRangeThrows FAIL
+HighValueLowScoreDenied FAIL
+HighValueScore600Allowed PASS
+Amount500LowScoreAllowed PASS
+ClosedInvalidScoreReturnsFalseWithoutException FAIL
+Amount500NotHighValue PASS
+ScoreBelowRangeThrows FAIL
+ClosedReturnsFalse FAIL
+final 11 failures 0
+LowerBoundaryValid PASS
+UpperBoundaryValid PASS
+SuspendedReturnsFalse PASS
+ScoreAboveRangeThrows PASS
+HighValueLowScoreDenied PASS
+HighValueScore600Allowed PASS
+Amount500LowScoreAllowed PASS
+ClosedInvalidScoreReturnsFalseWithoutException PASS
+Amount500NotHighValue PASS
+ScoreBelowRangeThrows PASS
+ClosedReturnsFalse PASS

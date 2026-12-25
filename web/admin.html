@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin — Account Management</title>
+    <link rel="stylesheet" href="style.css">
     <style>
         body { font-family: Arial, sans-serif; background: #f4f6f9; margin: 0; padding: 32px 16px; color: #1f2937; }
         .container { max-width: 860px; margin: 0 auto; }
@@ -24,7 +25,7 @@
         .actions button { padding: 7px 10px; border: none; border-radius: 6px; font-size: 13px; font-weight: bold; cursor: pointer; color: #ffffff; }
         .verify-btn { background: #15803d; }
         .suspend-btn { background: #b45309; }
-        .close-btn { background: #b91c1c; }
+        .reject-btn, .close-btn { background: #b91c1c; }
         .appeal-btn { background: #1d4ed8; }
         .actions button:disabled { background: #9ca3af !important; cursor: not-allowed; opacity: 0.7; }
         #auditLog { list-style: none; padding: 0; margin: 0; font-size: 14px; }
@@ -36,7 +37,6 @@
     <div class="header">
         <h1>Admin — Account Management</h1>
         <div>
-            <button id="openAllBtn" type="button" style="padding:7px 12px;border:none;border-radius:6px;background:#15803d;color:#fff;font-weight:bold;cursor:pointer;margin-right:12px;">Reset</button>
             <a href="login.html">Logout</a>
         </div>
     </div>
@@ -63,111 +63,54 @@
     </div>
 </div>
 
+<p id="error" role="alert"></p>
+<script src="bank.js"></script>
 <script>
-    var STORAGE_KEY = 'banking_accounts';
-    var DEFAULT_ACCOUNTS = [
-        { accountNumber: 'ACC-1001', ownerName: 'Alice Johnson', balance: 1000.00, status: 'Verified' },
-        { accountNumber: 'ACC-1002', ownerName: 'Bob Smith', balance: 1000.00, status: 'Suspended' },
-        { accountNumber: 'ACC-1003', ownerName: 'Carol White', balance: 1000.00, status: 'Closed' },
-        { accountNumber: 'ACC-2001', ownerName: 'David Lee', balance: 500.00, status: 'Verified' }
-    ];
-
-    function loadAccounts() {
-        try {
-            var raw = localStorage.getItem(STORAGE_KEY);
-            if (raw) {
-                var parsed = JSON.parse(raw);
-                if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-            }
-        } catch (e) {}
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_ACCOUNTS));
-        return JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
-    }
-
-    function saveAccounts(accounts) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(accounts));
-    }
-
-    function formatCurrency(val) {
-        return '$' + Number(val).toFixed(2);
-    }
-
-    // State transition rules (same as Account.updateStatus triggers)
-    function isAllowed(status, action) {
-        if (action === 'verify') return status === 'Unverified' || status === 'Suspended';
-        if (action === 'suspend') return status === 'Verified';
-        if (action === 'close') return status !== 'Closed';
-        if (action === 'appeal') return status === 'Suspended';
-        return false;
-    }
-
-    function targetStatus(action) {
-        if (action === 'verify') return 'Verified';
-        if (action === 'suspend') return 'Suspended';
-        if (action === 'close') return 'Closed';
-        if (action === 'appeal') return 'Verified';
-        return '';
-    }
-
-    function statusClass(status) {
-        if (status === 'Verified') return 'status status-verified';
-        if (status === 'Suspended') return 'status status-suspended';
-        if (status === 'Closed') return 'status status-closed';
-        return 'status status-unverified';
-    }
-
-    function logEntry(text) {
-        var li = document.createElement('li');
-        li.textContent = new Date().toLocaleTimeString() + ' — ' + text;
-        document.getElementById('auditLog').prepend(li);
-    }
-
-    function render() {
-        var accounts = loadAccounts();
-        var tbody = document.getElementById('accountsBody');
-        tbody.innerHTML = '';
-        accounts.forEach(function (acc) {
-            var tr = document.createElement('tr');
-            tr.setAttribute('data-account', acc.accountNumber);
-
-            tr.innerHTML =
-                '<td>' + acc.accountNumber + '</td>' +
-                '<td>' + acc.ownerName + '</td>' +
-                '<td>' + formatCurrency(acc.balance) + '</td>' +
-                '<td><span class="' + statusClass(acc.status) + '">' + acc.status + '</span></td>' +
-                '<td><div class="actions">' +
-                '<button type="button" class="verify-btn" data-account="' + acc.accountNumber + '" data-action="verify"' + (isAllowed(acc.status, 'verify') ? '' : ' disabled') + '>Verify</button>' +
-                '<button type="button" class="suspend-btn" data-account="' + acc.accountNumber + '" data-action="suspend"' + (isAllowed(acc.status, 'suspend') ? '' : ' disabled') + '>Suspend</button>' +
-                '<button type="button" class="close-btn" data-account="' + acc.accountNumber + '" data-action="close"' + (isAllowed(acc.status, 'close') ? '' : ' disabled') + '>Close</button>' +
-                '<button type="button" class="appeal-btn" data-account="' + acc.accountNumber + '" data-action="appeal"' + (isAllowed(acc.status, 'appeal') ? '' : ' disabled') + '>Appeal</button>' +
-                '</div></td>';
-
-            tbody.appendChild(tr);
-        });
-
-        tbody.querySelectorAll('button:not([disabled])').forEach(function (btn) {
-            btn.addEventListener('click', function () {
-                var accounts = loadAccounts();
-                var num = btn.getAttribute('data-account');
-                var action = btn.getAttribute('data-action');
-                var acc = accounts.find(function (a) { return a.accountNumber === num; });
-                if (!acc || !isAllowed(acc.status, action)) return;
-                var oldStatus = acc.status;
-                acc.status = targetStatus(action);
-                saveAccounts(accounts);
+if (!BankStore.guard('admin')) throw new Error('Admin login required');
+const actions = {
+    verify:['Verify','AdminVerify'], reject:['Reject','AdminReject'],
+    suspend:['Suspend','Violation'], close:['Close','AdminClose'], appeal:['Appeal','Appeal']
+};
+function render() {
+    const body = document.getElementById('accountsBody');
+    body.replaceChildren();
+    for (const a of BankStore.loadAccounts()) {
+        const row = body.insertRow();
+        row.dataset.account = a.accountNumber;
+        for (const value of [a.accountNumber,a.ownerName,BankStore.formatCurrency(a.balance)])
+            row.insertCell().textContent = value;
+        const status = document.createElement('span');
+        status.className = 'status status-' + a.status.toLowerCase();
+        status.textContent = a.status;
+        row.insertCell().append(status);
+        const cell = row.insertCell();
+        cell.className = 'actions';
+        for (const [key,[label,event]] of Object.entries(actions)) {
+            const btn = document.createElement('button');
+            btn.textContent = label;
+            btn.className = key + '-btn';
+            btn.dataset.action = key;
+            btn.dataset.account = a.accountNumber;
+            btn.disabled = !BankStore.canTransition(a.status,event);
+            btn.onclick = async () => {
+                const result = await BankStore.transitionStatus(a.accountNumber,event);
+                document.getElementById('error').textContent = result.ok ? '' : 'Update rejected';
                 render();
-                logEntry(acc.accountNumber + ': ' + oldStatus + ' -> ' + acc.status + ' (' + action + ')');
-            });
-        });
+            };
+            cell.append(btn);
+        }
     }
-
-    render();
-
-    document.getElementById('openAllBtn').addEventListener('click', function () {
-        localStorage.removeItem('banking_accounts');
-        localStorage.removeItem('active_account');
-        location.reload();
-    });
+    const log = document.getElementById('auditLog');
+    log.replaceChildren();
+    for (const entry of BankStore.getAuditLog()) {
+        const item = document.createElement('li');
+        item.textContent = entry.time + ' ' + entry.id + ': ' + entry.from + ' -> ' + entry.to +
+            ' (' + entry.trigger + ')' + (entry.allowed ? '' : ' blocked');
+        log.append(item);
+    }
+}
+BankStore.onStoreChange(render);
+render();
 </script>
 </body>
 </html>

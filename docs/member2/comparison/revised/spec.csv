@@ -1,0 +1,6 @@
+suite,method,result
+banking.AccountSpecDefectTest,withdrawFromUnverifiedShouldFail,Pass
+banking.AccountSpecDefectTest,depositToUnverifiedShouldFail,Pass
+banking.TransactionProcessorSpecCheck,sectionERequiresExceptionAbove850,Pass
+banking.TransactionProcessorSpecCheck,sectionERequiresExceptionBelow300,Pass
+banking.TransactionProcessorSpecCheck,sectionERejectsSuspendedEvenAt100,Pass

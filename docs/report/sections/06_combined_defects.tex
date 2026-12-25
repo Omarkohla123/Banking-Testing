@@ -1,36 +1,21 @@
-\section{Combined Defect Register}
+\section{Combined defect register}
 \label{sec:defects}
-
-Each finding is listed once to avoid duplicate reporting. Findings fixed on branch \texttt{member4} are marked \textbf{Fixed}; findings awaiting TA confirmation or teammate ownership remain \textbf{Open}.
-
-{\footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{longtable}{@{} l >{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{6.0cm} >{\raggedright\arraybackslash}p{3.2cm} l @{}}
-  \caption{Consolidated defect register (code vs.\ Guidelines).}\label{tab:defects}\\
-  \toprule
-  \textbf{ID} & \textbf{Location} & \textbf{Summary} & \textbf{Owner / Notes} & \textbf{Status} \\
-  \midrule
-  \endfirsthead
-  \toprule
-  \textbf{ID} & \textbf{Location} & \textbf{Summary} & \textbf{Owner / Notes} & \textbf{Status} \\
-  \midrule
-  \endhead
-  \bottomrule
-  \endfoot
-  AC-01 & \texttt{Account.deposit} & \texttt{Unverified} accounts could deposit. & M1 / M4 & Fixed \\
-  AC-02 & \texttt{Account.withdraw} & \texttt{Unverified} accounts could withdraw. & M1 / M4 & Fixed \\
-  AC-03 & \texttt{Account.transfer} & \texttt{Unverified} src/dst, self-transfer, and unchecked \texttt{target.deposit()} return. & M4 & Fixed \\
-  ST-01 & \texttt{Account.updateStatus} & Missing \texttt{AdminVerify}, \texttt{AdminReject}, \texttt{AdminClose}; \texttt{Closed} not guarded as terminal. & M4 (legacy aliases kept) & Fixed \\
-  CC-01 & \texttt{ClientController} & Daily \$1,000 limit checked per call only, not cumulatively per day. & M4 (\texttt{Clock} + \texttt{BigDecimal}) & Fixed \\
-  CC-02 & \texttt{ClientController} & Transfer error printed \texttt{(\$1000.0)} instead of \texttt{(\$1,000.00)}. & M4 & Fixed \\
-  UI-01 & \texttt{dashboard.html} & Invalid \texttt{?account=ACC-9999} poisoned \texttt{localStorage}. & M4 & Fixed \\
-  UI-02 & \texttt{dashboard.html} & \texttt{0.001} silently rounded to \$0 change while reporting success. & M4 & Fixed \\
-  UI-03 & \texttt{dashboard.html} & Errors rendered twice (\texttt{\#errorMsg} and \texttt{\#notification}). & M4 & Fixed \\
-  UI-04 & \texttt{dashboard.html} & \texttt{Unverified} styled red as \texttt{status-closed}. & M4 & Fixed \\
-  UI-05 & \texttt{login.html} & Whitespace-only Client ID showed format error; no account handoff to dashboard. & M4 & Fixed \\
-  TP-01 & \texttt{TransactionProcessor} & Allows \texttt{Suspended} when amount $\leq 100$. & M2 / M5 (TA confirm) & Open \\
-  TP-02 & \texttt{TransactionProcessor} & Scores outside 300--850 do not throw \texttt{IllegalArgumentException}. & M2 / M5 (TA confirm) & Open \\
-  AMB-01 & Guidelines \S 2 vs.\ \S 3 & \texttt{Suspended} enables Deposit in \S 2 but says ``view-only'' in \S 3. & Team (TA confirm) & Open \\
-  \textit{[...]} & \textit{[Other UI/TDD bugs]} & \textit{[Members 1, 3, 5 add remaining entries here]} & \textit{[M1 / M3 / M5]} & \textit{[Open]} \\
-\end{longtable}
-}
+We reproduced the account and validator findings on the original version and the web and integration findings on the merged version. The last column identifies the passing regression evidence in the submitted version.
+\begin{table}[H]\centering\small
+\caption{Repaired defects and verification.}
+\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{5.3cm}>{\raggedright\arraybackslash}p{7.2cm}@{}}
+\toprule ID & Impact & Earlier behavior & Repair and retest \\\midrule
+AC-01 & High & Unverified accounts could deposit and withdraw. & Both operations require Verified. SD01--02 and ST28 reject both. \\
+AC-02 & High & A suspended deposit changed the balance. & BB07 and ST30 reject deposits. Revision tests also reject incoming transfers. \\
+AC-03 & High & Binary rounding could prevent withdrawing 0.20 after 0.10 from 0.30. & Decimal balances and cent validation preserve zero. Revision tests reject fractional cents and overflow. \\
+AC-04 & High & Unknown states, duplicate identifiers and direct status changes bypassed the intended model. & Verified-only guards, checked registration, duplicate rejection and controlled events. ST32, ST36 and revision tests pass. \\
+TP-01 & High & Suspended requests up to 100 passed. & WB04, WB15 and WB44 now reject them. \\
+TP-02 & High & Out-of-range scores passed the old validator. & WB11, WB14, WB45 and WB46 verify range exceptions. \\
+IT-01 & High & Two controllers could each use a fresh daily limit. & A shared ledger retains the remaining 200 after a transfer of 800. IT08 checks rollover. \\
+IT-02 & High & Credit checks were isolated from transaction requests. & Tests at 599 and 600 exercise withdrawal, transfer and loan. D16 checks the exact denial. \\
+UI-01 & Critical & An unknown ID opened another account. & Fixture credentials, role checks and tab-specific identity. LG14--15 and D19 pass. \\
+UI-02 & High & Verify bypassed Appeal. Admin startup and reset changed available fixtures. & Shared state, no operational reset, 20 button checks, audit persistence and a live lockout. A04, A10 and D15 pass. \\
+UI-03 & High & The recipient saw the sender's balance. & Separate ledger entries show the correct counterparty and balance. D16 passes. \\
+UI-04 & Medium & Bad data could silently restore defaults. & Invalid snapshots produce an error and stay intact. D20 passes. \\
+\bottomrule\end{tabular}
+\end{table}

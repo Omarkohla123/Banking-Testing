@@ -1,17 +1,17 @@
-\section{Black-Box Testing, Task 1 \& Login Page (Member 1)}
-\label{sec:member1}
+\section{Black-Box Testing, Task 1 \& Login Page}
+\label{sec:blackbox}
 
 This section derives test cases from the expected behaviour of the system, using Equivalence Partitioning (EP) and Boundary Value Analysis (BVA). It covers the account operations and the login page.
 
-\subsection{Task 1: Original JUnit Test Suite (\texttt{AccountTest})}
+\subsection{Task 1: JUnit Test Suite After Repair (\texttt{AccountTest})}
 
-\texttt{AccountTest} contains 19 tests: 7 for \texttt{deposit()}, 9 for \texttt{withdraw()} and 3 for \texttt{transfer()}. Each test starts from a fresh account. All 19 passed when run with JUnit~5.10.1 on OpenJDK~21. In the tables, a precondition such as ``Verified, 1000'' gives the account status and opening balance.
+\texttt{AccountTest} contains 19 tests: 7 for \texttt{deposit()}, 9 for \texttt{withdraw()} and 3 for \texttt{transfer()}. Each test starts from a fresh account. All 19 passed when run with JUnit~5.10.2 on OpenJDK~21. In the tables, a precondition such as ``Verified, 1000'' gives the account status and opening balance.
 
 \begin{table}[H]
     \centering\small
     \caption{Task 1 test cases for \texttt{Account.deposit()}.}
-    \label{tab:m1-deposit}
-    \begin{tabular}{@{} l p{3.2cm} p{2.8cm} p{4.0cm} l @{}}
+    \label{tab:blackbox-deposit}
+    \begin{tabular}{@{} l >{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{2.8cm} >{\raggedright\arraybackslash}p{4.0cm} l @{}}
         \toprule
         \textbf{ID} & \textbf{Input} & \textbf{Precondition} & \textbf{Expected result} & \textbf{Actual} \\
         \midrule
@@ -21,7 +21,7 @@ This section derives test cases from the expected behaviour of the system, using
         BB04 & \texttt{deposit(-100)} & Verified, 1000 & false; balance 1000 & Pass \\
         BB05 & \texttt{deposit(0.01)} & Verified, 1000 & true; balance 1000.01 & Pass \\
         BB06 & \texttt{deposit(100)} & Closed, 1000 & false; balance 1000 & Pass \\
-        BB07 & \texttt{deposit(100)} & Suspended, 1000 & true; balance 1100 & Pass \\
+        BB07 & \texttt{deposit(100)} & Suspended, 1000 & false; balance 1000 & Pass \\
         \bottomrule
     \end{tabular}
 \end{table}
@@ -29,8 +29,8 @@ This section derives test cases from the expected behaviour of the system, using
 \begin{table}[H]
     \centering\small
     \caption{Task 1 test cases for \texttt{Account.withdraw()}.}
-    \label{tab:m1-withdraw}
-    \begin{tabular}{@{} l p{3.2cm} p{2.8cm} p{4.0cm} l @{}}
+    \label{tab:blackbox-withdraw}
+    \begin{tabular}{@{} l >{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{2.8cm} >{\raggedright\arraybackslash}p{4.0cm} l @{}}
         \toprule
         \textbf{ID} & \textbf{Input} & \textbf{Precondition} & \textbf{Expected result} & \textbf{Actual} \\
         \midrule
@@ -50,8 +50,8 @@ This section derives test cases from the expected behaviour of the system, using
 \begin{table}[H]
     \centering\small
     \caption{Task 1 test cases for \texttt{Account.transfer()}.}
-    \label{tab:m1-transfer}
-    \begin{tabular}{@{} l p{3.2cm} p{2.8cm} p{4.0cm} l @{}}
+    \label{tab:blackbox-transfer}
+    \begin{tabular}{@{} l >{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{2.8cm} >{\raggedright\arraybackslash}p{4.0cm} l @{}}
         \toprule
         \textbf{ID} & \textbf{Input} & \textbf{Precondition} & \textbf{Expected result} & \textbf{Actual} \\
         \midrule
@@ -69,8 +69,8 @@ The specification states that Unverified accounts cannot deposit or withdraw. Tw
 \begin{table}[H]
     \centering\small
     \caption{Specification checks for Unverified accounts.}
-    \label{tab:m1-spec}
-    \begin{tabular}{@{} l p{3.2cm} p{2.8cm} p{4.0cm} l @{}}
+    \label{tab:blackbox-spec}
+    \begin{tabular}{@{} l >{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{2.8cm} >{\raggedright\arraybackslash}p{4.0cm} l @{}}
         \toprule
         \textbf{ID} & \textbf{Input} & \textbf{Precondition} & \textbf{Expected result} & \textbf{Actual} \\
         \midrule
@@ -89,8 +89,8 @@ Inputs are grouped into classes that the system is expected to treat alike, and 
 \begin{table}[H]
     \centering\small
     \caption{Equivalence partitions for amount and account status.}
-    \label{tab:m1-ep}
-    \begin{tabular}{@{} l p{3.4cm} l p{4.0cm} p{2.4cm} @{}}
+    \label{tab:blackbox-ep}
+    \begin{tabular}{@{} l >{\raggedright\arraybackslash}p{3.4cm} l >{\raggedright\arraybackslash}p{4.0cm} >{\raggedright\arraybackslash}p{2.4cm} @{}}
         \toprule
         \textbf{EP} & \textbf{Partition} & \textbf{Class} & \textbf{Expected behaviour} & \textbf{Tests} \\
         \midrule
@@ -99,7 +99,7 @@ Inputs are grouped into classes that the system is expected to treat alike, and 
         EP3 & Withdrawal above balance & Invalid & Withdrawal rejected & BB09, BB11 \\
         EP4 & Transfer above limit & Invalid & Transfer rejected & BB19 \\
         EP5 & Verified account & Valid & All operations permitted & BB01, BB08, BB17 \\
-        EP6 & Suspended account, deposit & Valid & Deposit permitted & BB07 \\
+        EP6 & Suspended account, deposit & Invalid & Deposit rejected & BB07 \\
         EP7 & Suspended account, withdrawal & Invalid & Withdrawal rejected & BB13 \\
         EP8 & Closed account & Invalid & Deposit and withdrawal rejected & BB06, BB14 \\
         EP9 & Unverified account & Invalid & Deposit and withdrawal rejected & SD01--02 \\
@@ -112,7 +112,7 @@ Inputs are grouped into classes that the system is expected to treat alike, and 
 \begin{table}[H]
     \centering\small
     \caption{Boundary value analysis.}
-    \label{tab:m1-bva}
+    \label{tab:blackbox-bva}
     \begin{tabular}{@{} l l l l l @{}}
         \toprule
         \textbf{Operation} & \textbf{Boundary} & \textbf{Value} & \textbf{Expected} & \textbf{Test} \\
@@ -132,19 +132,19 @@ Inputs are grouped into classes that the system is expected to treat alike, and 
 
 In BB19 the source balance is 5000, so the rejection is caused by the limit and not by insufficient funds.
 
-\paragraph{Coverage limits.} \texttt{AccountTest} does not test a transfer from a Suspended, Closed or Unverified account, or a non-finite amount (NaN, infinity). It tests withdrawal of 0 but not of 0.01.
+\clearpage\noindent\textbf{Supplementary boundaries.} On a balance of 0.30, \texttt{RevisionTest} rejects a deposit of $-0.01$ and withdrawals of $-0.01$ and 0. It accepts a withdrawal of 0.01, restores the cent and withdraws 0.10 then 0.20 to reach exactly zero. ST28--32 exercise account restrictions and nonfinite inputs. BB07 originally expected a credit to 1100. Its revised result follows the view-only rule.
 
 \subsection{UI Testing: Login \& Role Selection Page (\texttt{web/login.html})}
 
-\texttt{LoginPageTest} uses Selenium with headless Chrome. It defines 13 cases: 9 input errors and 4 successful logins. The expected rules are a Client ID in the form \texttt{ACC-XXXX}, a password of 4 to 8 alphanumeric characters, and a selected role.
+\texttt{LoginPageTest} uses Selenium with headless Chrome. It defines 15 cases covering nine validation errors, four successful logins and two grouped negative tests. The expected rules are a Client ID in the form \texttt{ACC-XXXX}, a password of 4 to 8 alphanumeric characters, and a selected role.
 
-\textbf{Execution status:} these cases have not been run for this report, so no pass or fail result is recorded.
+All 15 cases passed. Login also checks the supplied credentials against a fixed role for each demo account.
 
 \begin{table}[H]
     \centering\small
     \caption{Login validation errors.}
-    \label{tab:m1-login-err}
-    \begin{tabular}{@{} l l l l p{6.0cm} @{}}
+    \label{tab:blackbox-login-err}
+    \begin{tabular}{@{} l l l l >{\raggedright\arraybackslash}p{6.0cm} @{}}
         \toprule
         \textbf{ID} & \textbf{Client ID} & \textbf{Password} & \textbf{Role} & \textbf{Expected result} \\
         \midrule
@@ -164,28 +164,17 @@ In BB19 the source balance is 5000, so the rejection is caused by the limit and 
 \begin{table}[H]
     \centering\small
     \caption{Successful login and role routing.}
-    \label{tab:m1-login-ok}
-    \begin{tabular}{@{} l l l l p{6.0cm} @{}}
+    \label{tab:blackbox-login-ok}
+    \begin{tabular}{@{} l l l l >{\raggedright\arraybackslash}p{6.0cm} @{}}
         \toprule
         \textbf{ID} & \textbf{Client ID} & \textbf{Password} & \textbf{Role} & \textbf{Expected result} \\
         \midrule
         LG10 & \texttt{ACC-1001} & \texttt{ab12} & client & Opens dashboard (4-character boundary) \\
-        LG11 & \texttt{ACC-1001} & \texttt{abcd1234} & client & Opens dashboard (8-character boundary) \\
-        LG12 & \texttt{ACC-1002} & \texttt{Pass99} & client & Opens dashboard showing ACC-1002 \\
-        LG13 & \texttt{ACC-1001} & \texttt{ab12} & admin & Opens admin page \\
+        LG11 & \texttt{ACC-1002} & \texttt{Pass9999} & client & Opens dashboard (8-character boundary) \\
+        LG12 & \texttt{ACC-1002} & \texttt{Pass9999} & client & Opens dashboard showing ACC-1002 \\
+        LG13 & \texttt{ACC-9000} & \texttt{Admin123} & admin & Opens admin page \\
         \bottomrule
     \end{tabular}
 \end{table}
 
-The password length boundaries are tested on both sides: 3 and 4 characters, and 8 and 9 characters. The cases do not include a Client ID with non-digits after the hyphen (for example \texttt{ACC-ABCD}) or a well-formed but incorrect password.
-
-\paragraph{UI defects.} None are reported, because the page has not been exercised for this report.
-
-% Path is relative to docs/report/ (where main.tex is compiled).
-\IfFileExists{../member1/Login.png}{%
-    \begin{figure}[H]
-        \centering
-        \includegraphics[width=0.7\linewidth]{../member1/Login.png}
-        \caption{Login and role selection page.}
-        \label{fig:m1-login}
-    \end{figure}}{}
+LG14 rejects an unknown ID, incorrect password and role mismatch with the same credential error. A direct attempt to open the admin page then returns to login. LG15 rejects \texttt{ACC-ABCD} and a space-padded ID. The observed login defect and retest appear in Section~\ref{sec:mutation}.

@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 /**
- * Member 4 — Integration Testing.
+ * Integration Testing.
  * Tests real ClientController -> AccountService -> Account flows (including
  * cumulative daily transfer limits via an injectable Clock) and Mockito-isolated
  * controller delegation.
@@ -256,6 +256,7 @@ class ClientControllerIntegrationTest {
     @DisplayName("IT14 | Mockito verifies handleTransfer checks both accounts and rejects null constructor args")
     void mockitoHandleTransferAndConstructorGuards() {
         AccountService mockService = mock(AccountService.class);
+        when(mockService.transferred(anyString())).thenReturn(java.math.BigDecimal.ZERO);
         when(mockService.findAccount("ACC-1001")).thenReturn(new Account("ACC-1001", 1000.0, "Verified"));
         when(mockService.findAccount("ACC-2001")).thenReturn(new Account("ACC-2001", 100.0, "Verified"));
         when(mockService.findAccount("ACC-MISSING")).thenReturn(null);

@@ -29,11 +29,12 @@
 </div>
 <script src="bank.js"></script>
 <script>
+    BankStore.logout();
     function validate() {
-        var id = document.getElementById('clientId').value.trim();
+        var id = document.getElementById('clientId').value;
         var pw = document.getElementById('password').value;
         var role = document.getElementById('role').value;
-        if (id === '') return 'Client ID cannot be blank.';
+        if (id.trim() === '') return 'Client ID cannot be blank.';
         if (!/^ACC-\d{4}$/.test(id)) return 'Invalid format. Expected format: ACC-XXXX.';
         if (pw.length < 4) return 'Password must be at least 4 characters long.';
         if (pw.length > 8) return 'Password cannot exceed 8 characters.';
@@ -46,14 +47,13 @@
         var msg = validate();
         document.getElementById('error').textContent = msg;
         if (msg === '') {
-            var id = document.getElementById('clientId').value.trim();
+            var id = document.getElementById('clientId').value;
             var role = document.getElementById('role').value;
-            if (role === 'client') {
-                BankStore.setActiveAccount(id);
-                window.location.href = 'dashboard.html';
-            } else {
-                window.location.href = 'admin.html';
+            if (!BankStore.login(id, document.getElementById('password').value, role)) {
+                document.getElementById('error').textContent = 'Invalid demo credentials or role.';
+                return;
             }
+            window.location.href = role === 'client' ? 'dashboard.html' : 'admin.html';
         }
     });
 </script>

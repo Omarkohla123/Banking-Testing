@@ -1,0 +1,15 @@
+\subsection{Final verification}
+\begin{table}[H]\centering\small
+\caption{JaCoCo 0.8.14 coverage after repair, covered / total.}
+\label{tab:final-coverage}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Class & Instructions & Branches & Lines & Methods \\\midrule
+Account & 307/307 & 83/83 & 57/57 & 12/12 \\
+AccountService & 104/104 & 14/14 & 26/26 & 8/8 \\
+ClientController & 293/293 & 50/50 & 59/59 & 13/13 \\
+CreditScoreService & 60/60 & 22/22 & 12/12 & 3/3 \\
+TransactionProcessor & 29/29 & 8/8 & 4/4 & 2/2 \\
+\midrule Total & 793/793 & 177/177 & 158/158 & 38/38 \\
+\bottomrule\end{tabular}
+\end{table}
+All 180 executions passed with no errors or skips. The default run includes 134 Java tests and 46 Selenium cases. The CSV files in \texttt{docs/results} give individual test results and raw counters. These counters measure Java production code only. Browser behavior is checked separately. Full branch coverage does not establish that every combination of data or concurrent action is safe.

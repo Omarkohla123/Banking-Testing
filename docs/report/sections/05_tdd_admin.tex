@@ -1,0 +1,50 @@
+\section{Credit score testing and admin page}
+\label{sec:credit}
+\subsection{Credit decision and test design}
+The credit service checks state first. A Verified applicant must supply an integer score in $[300,850]$ and a finite positive amount. A request above 500 needs at least 600. A separate method gives the reason for threshold denial. The controller applies this rule to high-value withdrawals, transfers and loan requests. A loan decision establishes eligibility without crediting funds.
+
+\begin{table}[H]\centering\small
+\caption{Credit checks in both phases. The final column gives the observed result.}
+\begin{tabular}{@{}llrrlll@{}}\toprule
+ID & Account & Score & Amount & Expected & Stub & Final \\\midrule
+TDD01 & Closed & 750 & 100.00 & false & Fail & false \\
+TDD02 & Suspended & 850 & 100.00 & false & Fail & false \\
+TDD03 & Verified & 299 & 100.00 & Range error & Fail & Range error \\
+TDD04 & Verified & 851 & 100.00 & Range error & Fail & Range error \\
+TDD05 & Verified & 300 & 100.00 & true & Pass & true \\
+TDD06 & Verified & 850 & 100.00 & true & Pass & true \\
+TDD07 & Verified & 300 & 500.00 & true & Pass & true \\
+TDD08 & Verified & 599 & 500.01 & false + reason & Fail & false + reason \\
+TDD09 & Verified & 600 & 500.01 & true & Pass & true \\
+TDD10 & Verified & 599 & 500.00 & true & Pass & true \\
+TDD11 & Closed & 900 & 100.00 & false & Fail & false \\
+\bottomrule\end{tabular}
+\end{table}
+A range error means \texttt{IllegalArgumentException} with the message \emph{Invalid credit score. Score must be between 300 and 850.} The denial reads \emph{Transaction denied: Credit score below 600 threshold for high-value requests.} TDD11 distinguishes immediate state rejection from score-first validation.
+
+\subsection{Red and green replay}
+The earliest shared revision containing the feature, \texttt{6a81d8f}, includes both code and tests. We reconstructed the permissive stub below from the development notes. This replay demonstrates the sensitivity of the suite. It cannot establish the original order of development.
+\lstinputlisting[language=Java]{../tdd/Stub/CreditScoreService.java}
+\textbf{Red.} The stub accepted every request, so the five approval cases passed while six state, range and denial cases failed. \textbf{Green.} The implemented service passed all eleven in isolation. \textbf{Refactoring.} Named limits and early returns make priority explicit. Reusing the rule in the validator eliminates the old exception allowing a suspended request of 100. The script and output are in \texttt{docs/tdd}.
+\clearpage
+\subsection{Admin operations}
+With ACC-9000 signed in, the UI derives enabled buttons from the same function used to change an account. It checks the latest stored state on each action. Each log entry records the time, event, account, old state, new state and whether the transition was allowed.
+
+\begin{table}[H]\centering\small
+\caption{Admin regression cases in \texttt{AdminPageTest}.}
+\begin{tabular}{@{}lp{5.2cm}p{7.8cm}l@{}}\toprule
+ID & Setup and action & Expected and observed result & Status \\\midrule
+A01 & Suspend Verified 1001 & Suspended and action logged & Pass \\
+A02 & Close Verified 1001 & Closed & Pass \\
+A03 & Appeal for Suspended 1002 & Verified & Pass \\
+A04 & Inspect Verify on 1002 & Disabled, remains Suspended & Pass \\
+A05 & Inspect Closed 1003 & No reopening or subsequent transition & Pass \\
+A06 & Suspend Suspended 1002 & Disabled & Pass \\
+A07 & Verify Verified 1001 & Disabled & Pass \\
+A08 & Suspend 1001 and inspect store & Saved status is Suspended & Pass \\
+A09 & Suspend 2001 and read audit & Entry includes 2001 and Suspended & Pass \\
+A10 & Inspect five events in four states, reject 1004, reload & All 20 controls match the matrix. Closed status and rejection log survive reload & Pass \\
+A11 & Verify Unverified 1004 & Verified & Pass \\
+\bottomrule\end{tabular}
+\end{table}
+A04 distinguishes verifying a new applicant from restoring a suspended account. D15 verifies the client-side consequence of A01. These tests assume that an authorized event already represents the required business review.

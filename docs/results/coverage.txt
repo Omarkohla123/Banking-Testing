@@ -1,0 +1,14 @@
+Revised system | mvn clean test | JaCoCo 0.8.14
+180 tests passed, 0 failures, 0 errors, 0 skipped
+Covered / total. All listed metrics are 100% for each class.
+Class                   Instructions  Branches  Lines    Methods
+Account                 307/307       83/83     57/57    12/12
+AccountService          104/104       14/14     26/26     8/8
+ClientController        293/293       50/50     59/59    13/13
+CreditScoreService       60/60        22/22     12/12     3/3
+TransactionProcessor     29/29         8/8       4/4      2/2
+Total                   793/793      177/177   158/158   38/38
+
+Coverage measures Java production code. The 46 browser tests verify page behavior.
+See jacoco.csv for machine-readable counters and tests.csv for individual results.
+The matched 62-test runs are in ../member2/comparison.

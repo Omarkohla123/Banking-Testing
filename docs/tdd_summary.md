@@ -1,49 +1,11 @@
-## Client Credit Score Check
+# Credit decision replay
 
-A new feature was added that checks a client's credit score before a transaction was allowed.
-The tests were written first, then a stub was written, then the real code was written, then the code was cleaned up.
-All tests are passed.
+The first shared implementation and tests appear together at 6a81d8f. The [stub](tdd/Stub/CreditScoreService.java) was reconstructed from the team description. The replay demonstrates how the tests distinguish implementations. It cannot establish the historical order in which the original files were written.
 
-## What Was Built
+Run python docs/tdd/replay.py. The [11 cases](tdd_test_plan.md) run unchanged against both classes in temporary builds. [Recorded output](tdd/replay.txt).
 
-`CreditScoreService` was created in `src/main/java/banking/CreditScoreService.java`
-with one method:
+1. The permissive stub accepted everything. Five approval cases passed. TDD01, 02, 03, 04, 08 and 11 failed.
+2. State rejection precedes range validation, so even a Closed account with score 900 returns false. The lower and upper bounds 300 and 850 are inclusive. Above 500 a score of 600 is required. All eleven cases passed with the implemented class.
+3. Named thresholds, early returns and a separate denial message allow reuse across the controller and funded-request validator. RevisionTest exercises transfers, withdrawals and loan eligibility at scores 599 and 600.
 
-```java
-check(int creditScore, double amount, String accountStatus)
-```
-
-Three inputs are taken: the credit score, the amount in dollars, and the account status.
-`true` is returned when the transaction is allowed and `false` is returned when it is not allowed.
-
-The three checks are run in this order:
-
-1. **Account status first.** `false` is returned for a `Closed` or `Suspended` account.
-   The score is not checked for these accounts.
-2. **Score range second.** An error is thrown when the score is below 300 or above 850.
-   The error message is `Invalid credit score. Score must be between 300 and 850.`
-3. **Amount threshold last.** An amount of 500.00 or less is always allowed for a `Verified` account.
-   An amount above 500.00 requires a score of 600 or more.
-
-`amount` was made a `double` because money has cents. The boundary is between
-500.00 and 500.01. 500.01 cannot be held by an `int`.
-
-## Decisions That Were Made
-
-**Denial message.** Only `true` or `false` is returned by the method. The required message cannot be sent by the method alone:
-
-> Transaction denied: Credit score below 600 threshold for high-value requests.
-
-A second method, `denialMessage(...)`, was therefore added. That exact message is returned by it
-only for a `Verified` account with an amount above 500.00 and a score below 600.
-An empty text is returned by it in all other cases. The main method is kept simple in this way,
-and the exact message can still be checked by the tests.
-
-**Order of checks.** The status check is placed before the score range check.
-This matters for a `Closed` account with an invalid score like 900. `false` with no error is the correct
-result, because the method is stopped by the state check first.
-
-**What a suspended account can do.** `Suspended` was treated the same as `Closed`
-for this feature: `false` is returned immediately for both, even with a good score.
-
-
+The boundary pairs distinguish changing the amount from changing the score. State precedence needs a case with two invalid inputs. Happy paths alone would accept the stub.

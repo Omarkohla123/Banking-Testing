@@ -1,6 +1,6 @@
-Banking System  |  Section B  |  Member 2
+Banking System  |  Section B
 JaCoCo class coverage on original code
-25 December 2026  /  osama  /  production revision 612ee62
+25 December 2026  /  production revision 612ee62
 Temurin 21.0.13, Java target 17, Maven 3.9.11, JUnit 5.10.2,
 Surefire 3.2.5 and JaCoCo 0.8.12. The existing POM runs the agent and
 report in the test lifecycle. No production exclusions or mutant builds.
@@ -31,7 +31,7 @@ Account.setStatus and getAccountNumber and the implicit TransactionProcessor
 constructor were not executed. None has a branch. The report includes
 AccountService and ClientController, outside these two class targets.
 
-Member 1 baseline alone passed 19/19. It covered 20/37 Account branches
+The original AccountTest suite alone passed 19/19. It covered 20/37 Account branches
 and 0/12 TransactionProcessor branches. The missing six transfer outcomes,
 11 updateStatus outcomes and 12 validator outcomes are covered above.
 The separate specification run executed 5 tests, 0 passed, 5 failed,
@@ -49,4 +49,4 @@ Start-Process .\target\site\jacoco\index.html
 Generated HTML   target/site/jacoco/index.html and banking/*.html
 Generated XML    target/site/jacoco/jacoco.xml
 Test reports     target/surefire-reports/TEST-*.xml (latest clean run)
-Saved evidence   docs/member2/evidence/jacoco.csv and junit.csv
+Saved evidence   evidence/jacoco.csv and evidence/junit.csv

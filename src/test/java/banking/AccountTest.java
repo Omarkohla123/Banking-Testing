@@ -46,9 +46,9 @@ class AccountTest {
         assertEquals(1000.0, closed.getBalance());
     }
     //Status = suspended
-    @Test void depositToSuspendedIsAllowedByCode() {
-        assertTrue(suspended.deposit(100));
-        assertEquals(1100.0, suspended.getBalance());
+    @Test void depositToSuspendedIsBlocked() {
+        assertFalse(suspended.deposit(100));
+        assertEquals(1000.0, suspended.getBalance());
     }
 
     // ---------- Withdraw ----------

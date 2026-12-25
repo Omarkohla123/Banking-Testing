@@ -1,4 +1,6 @@
-# Member 2 | White-box test cases
+> Original implementation only. See the [revised comparison](README.md) and [team report](../report/main.pdf) for the submitted behavior.
+
+# White-box test cases
 
 Each row is one executed JUnit method. WB01–WB43 characterize the current source. WB44–WB46 compare the same validator with Section E rules and run separately. A passing characterization describes what happened, even when the comparison fails.
 

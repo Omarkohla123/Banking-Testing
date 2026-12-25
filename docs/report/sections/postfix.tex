@@ -1,0 +1,102 @@
+\clearpage
+\subsection{After the repairs}
+The following graphs count each short-circuit operand separately. We group straight-line assignments with the next node and use a common exit. Each call is one operation here. The separate money helper has three conditions (finite, bounded, cent precision) and complexity four. The credit decision now lives in the service tested in Section~\ref{sec:credit}.
+
+Each row below identifies the first true rejection condition. Every earlier condition is false. The last row takes every false edge. Each successive path introduces an edge, giving a basis of $E-N+2$ independent paths. Revision cents and metrics refer to the \texttt{centsAndRegistration} and \texttt{scoreAndMetricsEdges} in \texttt{RevisionTest}.
+\subsubsection{\texttt{deposit} after repair}
+\begin{figure}[H]\centering
+\begin{minipage}{.43\linewidth}\centering
+\includegraphics[height=.34\textheight,width=\linewidth,keepaspectratio]{post-deposit.png}
+\end{minipage}\hfill
+\begin{minipage}{.54\linewidth}\small
+$N=8,\ E=11,\ V(G)=5$\par\medskip
+\begin{tabular}{@{}lll@{}}\toprule
+Path & Conditions & Witness \\\midrule
+D$'_{1}$ & \texttt{T} & WB19 \\
+D$'_{2}$ & \texttt{FT} & ST32 \\
+D$'_{3}$ & \texttt{FFT} & WB17 \\
+D$'_{4}$ & \texttt{FFFT} & Revision cents \\
+D$'_{5}$ & \texttt{FFFF} & WB16 \\
+\bottomrule\end{tabular}
+\end{minipage}
+\caption{Revised flow and basis paths for \texttt{deposit}.}
+\end{figure}
+Only Verified accounts can receive a credit. The new guards check precision and the balance after a deposit. In the original code the balance could exceed the supported range. The revised boundary test opens at the cap and attempts to add one cent.\clearpage
+\subsubsection{\texttt{withdraw} after repair}
+\begin{figure}[H]\centering
+\begin{minipage}{.43\linewidth}\centering
+\includegraphics[height=.34\textheight,width=\linewidth,keepaspectratio]{post-withdraw.png}
+\end{minipage}\hfill
+\begin{minipage}{.54\linewidth}\small
+$N=8,\ E=11,\ V(G)=5$\par\medskip
+\begin{tabular}{@{}lll@{}}\toprule
+Path & Conditions & Witness \\\midrule
+W$'_{1}$ & \texttt{T} & WB25 \\
+W$'_{2}$ & \texttt{FT} & ST32 \\
+W$'_{3}$ & \texttt{FFT} & WB21 \\
+W$'_{4}$ & \texttt{FFFT} & WB24 \\
+W$'_{5}$ & \texttt{FFFF} & WB23 \\
+\bottomrule\end{tabular}
+\end{minipage}
+\caption{Revised flow and basis paths for \texttt{withdraw}.}
+\end{figure}
+\subsubsection{\texttt{validateTransactionMetrics} after repair}
+\begin{figure}[H]\centering
+\begin{minipage}{.43\linewidth}\centering
+\includegraphics[height=.34\textheight,width=\linewidth,keepaspectratio]{post-validateTransactionMetrics.png}
+\end{minipage}\hfill
+\begin{minipage}{.54\linewidth}\small
+$N=8,\ E=11,\ V(G)=5$\par\medskip
+\begin{tabular}{@{}lll@{}}\toprule
+Path & Conditions & Witness \\\midrule
+P$'_{1}$ & \texttt{T} & WB04 \\
+P$'_{2}$ & \texttt{FT} & Revision metrics \\
+P$'_{3}$ & \texttt{FFT} & Revision metrics \\
+P$'_{4}$ & \texttt{FFFT} & Revision metrics \\
+P$'_{5}$ & \texttt{FFFF} & WB08 \\
+\bottomrule\end{tabular}
+\end{minipage}
+\caption{Revised flow and basis paths for \texttt{validateTransactionMetrics}.}
+\end{figure}
+We express the last comparison as rejection for excess amount. It represents the same two edges as the returned affordability check. The original and final complexities for deposit, withdrawal, transfer and validation respectively are $3,5,8,7$ and $5,5,10,5$. WB04, WB11, WB14 and WB15 use revised expectations. WB44--46 now run by default.
+
+\clearpage
+\subsubsection{\texttt{transfer} after repair}
+\begin{figure}[H]\centering
+\begin{minipage}{.43\linewidth}\centering
+\includegraphics[height=.69\textheight,width=\linewidth,keepaspectratio]{post-transfer.png}
+\end{minipage}\hfill
+\begin{minipage}{.54\linewidth}\small
+$N=13,\ E=21,\ V(G)=10$\par\medskip
+\begin{tabular}{@{}lll@{}}\toprule
+Path & Conditions & Witness \\\midrule
+T$'_{1}$ & \texttt{T} & WB32 \\
+T$'_{2}$ & \texttt{FT} & ST32 \\
+T$'_{3}$ & \texttt{FFT} & WB28 \\
+T$'_{4}$ & \texttt{FFFT} & ST32 \\
+T$'_{5}$ & \texttt{FFFFT} & WB30 \\
+T$'_{6}$ & \texttt{FFFFFT} & WB31 \\
+T$'_{7}$ & \texttt{FFFFFFT} & WB34 \\
+T$'_{8}$ & \texttt{FFFFFFFT} & ST32 \\
+T$'_{9}$ & \texttt{FFFFFFFFT} & WB35 \\
+T$'_{10}$ & \texttt{FFFFFFFFF} & WB27 \\
+\bottomrule\end{tabular}
+\end{minipage}
+\caption{Revised flow and basis paths for \texttt{transfer}.}
+\end{figure}
+A transfer checks the destination before debiting the source. A failed credit therefore leaves the source intact. ST32 supplies separate nonfinite, alias and invalid-input cases. A rejected credit also covers a full destination account in \texttt{RevisionTest}. The controller supplies the remaining daily allowance.
+
+\subsubsection{Comparing like-for-like test groups}
+We repeated the original groups in isolated builds with the white-box replay script (\texttt{replay.py}). The 62 cases retain the same inputs. BB07, WB04, WB11, WB14 and WB15 now expect the corrected behavior. We kept the five separate specification checks under the same requirements.
+
+\begin{table}[H]\centering\small
+\caption{Matched test groups and the effect of additional regression cases.}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Measure & Original & Revised & Full revision \\\midrule
+Coverage group passes & 62/62 & 62/62 & 180/180 \\
+Specification passes & 0/5 & 5/5 & 5/5 included \\
+Account branches & 37/37 & 51/83 & 83/83 \\
+Validator branches & 12/12 & 5/8 & 8/8 \\
+\bottomrule\end{tabular}
+\end{table}
+The expanded state and precision guards need additional data. The original input group alone misses 32 revised Account branches and three validator branches. The added cases exercise those paths. Separating these measurements prevents a larger test suite from hiding lost coverage in the smaller group.

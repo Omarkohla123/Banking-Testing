@@ -1,0 +1,17 @@
+phase,copy,tests,failures,failed assertions
+original,baseline,19,0,
+original,M1,19,1,zeroDeposit
+original,M2,19,1,depositToClosed
+original,M3,19,5,depositToSuspendedIsAllowedByCode smallestPositiveDeposit transferEqualToLimit transferJustUnderLimit validDeposit
+original,M4,19,1,withdrawEqualToBalance
+original,M5,19,1,withdrawFromSuspended
+original,M6,19,3,validWithdraw withdrawEqualToBalance withdrawJustUnderBalance
+original,M7,19,2,withdrawNegative withdrawZero
+post,baseline,19,0,
+post,M1,19,1,zeroDeposit
+post,M2,19,1,depositToClosed
+post,M3,19,4,smallestPositiveDeposit transferEqualToLimit transferJustUnderLimit validDeposit
+post,M4,19,1,withdrawEqualToBalance
+post,M5,19,1,withdrawFromSuspended
+post,M6,19,3,validWithdraw withdrawEqualToBalance withdrawJustUnderBalance
+post,M7,19,2,withdrawNegative withdrawZero

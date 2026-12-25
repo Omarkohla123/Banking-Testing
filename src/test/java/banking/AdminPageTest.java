@@ -14,7 +14,7 @@ import java.io.File;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Member 5 — Admin page tests (Selenium).
+ * Admin page tests (Selenium).
  * Uses the same localStorage store as dashboard.html, so a Suspend
  * on this page is immediately visible on the dashboard.
  */
@@ -23,8 +23,8 @@ class AdminPageTest {
 
     @BeforeEach
     void open() {
-        driver = new ChromeDriver();
-        driver.get(new File("web/admin.html").toURI().toString());
+        driver = new ChromeDriver(new org.openqa.selenium.chrome.ChromeOptions().addArguments("--headless=new","--window-size=1300,1000"));
+        BrowserFixture.login(driver,"ACC-9000");
     }
 
     @AfterEach
@@ -43,15 +43,8 @@ class AdminPageTest {
     }
 
     private String storedStatus(String accountNumber) {
-        String json = (String) ((JavascriptExecutor) driver)
-                .executeScript("return localStorage.getItem('banking_accounts');");
-        // Find the account object by its number and read its status field.
-        int i = json.indexOf(accountNumber);
-        int s = json.indexOf("\"status\"", i);
-        int colon = json.indexOf(':', s);
-        int q1 = json.indexOf('"', colon);
-        int q2 = json.indexOf('"', q1 + 1);
-        return json.substring(q1 + 1, q2);
+        return (String)((JavascriptExecutor)driver).executeScript(
+                "return BankStore.loadAccounts().find(a=>a.accountNumber===arguments[0]).status",accountNumber);
     }
 
     // ---------- Allowed transitions ----------
@@ -59,29 +52,29 @@ class AdminPageTest {
     @Test
     void suspendVerifiedChangesStatusAndLogs() {
         assertEquals("Verified", statusOf("ACC-1001"));
-        button("ACC-1001", "suspend").click();
+        BrowserFixture.submit(driver, button("ACC-1001", "suspend"));
         assertEquals("Suspended", statusOf("ACC-1001"));
         assertTrue(driver.findElement(By.id("auditLog")).getText()
-                .contains("ACC-1001: Verified -> Suspended (suspend)"));
+                .contains("ACC-1001: Verified -> Suspended (Violation)"));
     }
 
     @Test
     void closeVerifiedChangesStatus() {
-        button("ACC-1001", "close").click();
+        BrowserFixture.submit(driver, button("ACC-1001", "close"));
         assertEquals("Closed", statusOf("ACC-1001"));
     }
 
     @Test
     void appealSuspendedReturnsVerified() {
         assertEquals("Suspended", statusOf("ACC-1002"));
-        button("ACC-1002", "appeal").click();
+        BrowserFixture.submit(driver, button("ACC-1002", "appeal"));
         assertEquals("Verified", statusOf("ACC-1002"));
     }
 
     @Test
-    void verifySuspendedReturnsVerified() {
-        button("ACC-1002", "verify").click();
-        assertEquals("Verified", statusOf("ACC-1002"));
+    void verifySuspendedIsBlocked() {
+        assertFalse(button("ACC-1002", "verify").isEnabled());
+        assertEquals("Suspended", statusOf("ACC-1002"));
     }
 
     // ---------- Illegal transitions are blocked ----------
@@ -111,7 +104,7 @@ class AdminPageTest {
 
     @Test
     void suspendIsSavedToSharedStorage() {
-        button("ACC-1001", "suspend").click();
+        BrowserFixture.submit(driver, button("ACC-1001", "suspend"));
         assertEquals("Suspended", storedStatus("ACC-1001"));
     }
 
@@ -119,9 +112,28 @@ class AdminPageTest {
 
     @Test
     void auditLogRecordsEachAction() {
-        button("ACC-2001", "suspend").click();
+        BrowserFixture.submit(driver, button("ACC-2001", "suspend"));
         WebElement log = driver.findElement(By.id("auditLog"));
         assertTrue(log.getText().contains("ACC-2001"));
         assertTrue(log.getText().contains("Suspended"));
+    }
+
+    @Test void allTwentyStateCellsAndRejection() throws Exception {
+        String[] ids = {"ACC-1004","ACC-1001","ACC-1002","ACC-1003"};
+        String[] expected = {"verify reject","suspend close","appeal close",""};
+        for(int i=0;i<ids.length;i++) {
+            for(String action : new String[]{"verify","reject","suspend","close","appeal"})
+                assertEquals(expected[i].contains(action),button(ids[i],action).isEnabled(),ids[i]+action);
+        }
+        BrowserFixture.screenshot(driver,"admin");
+        BrowserFixture.submit(driver, button("ACC-1004","reject"));
+        driver.navigate().refresh();
+        assertEquals("Closed",statusOf("ACC-1004"));
+        assertTrue(driver.findElement(By.id("auditLog")).getText().contains("AdminReject"));
+    }
+
+    @Test void pendingCanBeVerified() {
+        BrowserFixture.submit(driver, button("ACC-1004","verify"));
+        assertEquals("Verified",statusOf("ACC-1004"));
     }
 }
