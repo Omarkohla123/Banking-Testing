@@ -1,0 +1,32 @@
+digraph withdraw {
+  graph [label="Account.withdraw", labelloc=t, fontname="Arial Bold", fontsize=17,
+         fontcolor="#152e49", bgcolor="white", pad=0.25, nodesep=0.36, ranksep=0.33]
+  node [fontname="Arial", fontsize=12, shape=box, style="rounded,filled",
+        color="#386c91", fontcolor="#173453", fillcolor="#e7f4ff", margin="0.15,0.08"]
+  edge [fontname="Arial Bold", fontsize=10, color="#48617a", arrowsize=0.7, penwidth=1.25]
+
+  n1 [label="1   Entry", shape=oval, fillcolor="#173453", fontcolor=white]
+  n2 [label="2   Closed?", shape=diamond, style=filled, fillcolor="#fff4d8", color="#be7a18"]
+  n3 [label="3   Suspended?", shape=diamond, style=filled, fillcolor="#fff4d8", color="#be7a18"]
+  n4 [label="4   amount <= 0", shape=diamond, style=filled, fillcolor="#fff4d8", color="#be7a18"]
+  n5 [label="5   amount > balance", shape=diamond, style=filled, fillcolor="#fff4d8", color="#be7a18"]
+  n6 [label="6   return false", fillcolor="#ffe9e5", color="#af4a41"]
+  n7 [label="7   return false", fillcolor="#ffe9e5", color="#af4a41"]
+  n8 [label="8   balance -= amount"]
+  n9 [label="9   return true", fillcolor="#d9f6ee", color="#0c8069"]
+  n10 [label="10   Exit", shape=oval, fillcolor="#173453", fontcolor=white]
+
+  n1 -> n2
+  n2 -> n6 [label="True", color="#08735d", fontcolor="#07634d"]
+  n2 -> n3 [label="False", color="#9e4436", fontcolor="#9e4436"]
+  n3 -> n6 [label="True", color="#08735d", fontcolor="#07634d"]
+  n3 -> n4 [label="False", color="#9e4436", fontcolor="#9e4436"]
+  n4 -> n6 [label="True", color="#08735d", fontcolor="#07634d"]
+  n4 -> n5 [label="False", color="#9e4436", fontcolor="#9e4436"]
+  n5 -> n7 [label="True", color="#08735d", fontcolor="#07634d"]
+  n5 -> n8 [label="False", color="#9e4436", fontcolor="#9e4436"]
+  n6 -> n10
+  n7 -> n10
+  n8 -> n9
+  n9 -> n10
+}

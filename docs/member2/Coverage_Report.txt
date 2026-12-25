@@ -1,0 +1,52 @@
+Banking System  |  Section B  |  Member 2
+JaCoCo class coverage on original code
+25 December 2026  /  osama  /  production revision 612ee62
+Temurin 21.0.13, Java target 17, Maven 3.9.11, JUnit 5.10.2,
+Surefire 3.2.5 and JaCoCo 0.8.12. The existing POM runs the agent and
+report in the test lifecycle. No production exclusions or mutant builds.
+
+Coverage run
+  Suite                            Run   Passed   Failed   Errors   Skipped
+  AccountTest                       19       19        0        0         0
+  AccountWhiteBoxTest               28       28        0        0         0
+  TransactionProcessorTest          15       15        0        0         0
+  Total                             62       62        0        0         0
+
+Measured counters from JaCoCo XML (percentages rounded to two decimals)
+  Class                   Metric          Covered   Missed   Total    Percent
+  banking.Account         Instructions        156        7     163     95.71%
+                          Lines                33        3      36     91.67%
+                          Branches             37        0      37    100.00%
+                          Methods               7        2       9     77.78%
+  banking.TransactionProcessor
+                          Instructions         33        3      36     91.67%
+                          Lines                 9        1      10     90.00%
+                          Branches             12        0      12    100.00%
+                          Methods               1        1       2     50.00%
+
+Account branch totals are deposit 4/4, withdraw 8/8, transfer 14/14 and
+updateStatus 11/11. validateTransactionMetrics covered 12/12. Both HTML
+class pages show zero missed branches. No reachable branch remains missed.
+Account.setStatus and getAccountNumber and the implicit TransactionProcessor
+constructor were not executed. None has a branch. The report includes
+AccountService and ClientController, outside these two class targets.
+
+Member 1 baseline alone passed 19/19. It covered 20/37 Account branches
+and 0/12 TransactionProcessor branches. The missing six transfer outcomes,
+11 updateStatus outcomes and 12 validator outcomes are covered above.
+The separate specification run executed 5 tests, 0 passed, 5 failed,
+0 errors, 0 skipped. Two were AccountSpecDefectTest and three were
+TransactionProcessorSpecCheck. See Defect_Report.md for applicability.
+These failures are outside the coverage run. The baseline repeats the
+19 AccountTest cases in that run. Selenium page tests are outside Section B.
+
+PowerShell commands used from Banking-Testing with Maven on PATH
+mvn.cmd -B -ntp "-Dtest=AccountTest" test
+mvn.cmd -B -ntp "-Djacoco.skip=true" "-Dtest=AccountSpecDefectTest,TransactionProcessorSpecCheck" test
+mvn.cmd -B -ntp "-Dtest=AccountTest,AccountWhiteBoxTest,TransactionProcessorTest" clean test
+Start-Process .\target\site\jacoco\index.html
+
+Generated HTML   target/site/jacoco/index.html and banking/*.html
+Generated XML    target/site/jacoco/jacoco.xml
+Test reports     target/surefire-reports/TEST-*.xml (latest clean run)
+Saved evidence   docs/member2/evidence/jacoco.csv and junit.csv

@@ -37,3 +37,6 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+# Personal study material
+/docs/member2/Study_Guide.md
