@@ -3,25 +3,288 @@
 
 \subsection{Task 2: Manually Created Mutants (\texttt{M1}--\texttt{M7})}
 
-\todo{Member 2: Copy the completed table from \texttt{docs/member2/Task2\_Mutants.md} (Original statement, Mutated statement, Operator, Defect, Detecting input) and optionally include the equivalent-mutant reasoning.}
+We made seven independent copies of \texttt{Account.java} from revision
+\texttt{612ee62}. Each copy changes one line and compiles separately with
+Java 17 as the target. The copies in \texttt{mutants/M1} through
+\texttt{mutants/M7} stay outside the Maven source directories so the
+coverage run exercises the original class.
 
 \begin{table}[H]
   \centering
-  \caption{Summary of Account mutants (Task 2).}
-  \begin{tabular}{@{} l l p{3.8cm} p{3.8cm} l @{}}
+  \caption{Changes to the deposit and withdrawal methods in \texttt{Account}.}
+  \label{tab:m2-edits}
+  \small
+  \begin{tabular}{@{}lllll@{}}
     \toprule
-    \textbf{ID} & \textbf{Method} & \textbf{Original Statement} & \textbf{Mutated Statement} & \textbf{Detecting Input} \\
+    \textbf{ID} & \textbf{Method} & \textbf{Original} & \textbf{Mutant} & \textbf{Operator} \\
     \midrule
-    M1 & deposit & \textit{[...]} & \textit{[...]} & \textit{[...]} \\
-    M2--M7 & \textit{[...]} & \textit{[...]} & \textit{[...]} & \textit{[...]} \\
+    M1 & deposit  & $a \le 0$ & $a < 0$ & Boundary change \\
+    M2 & deposit  & $C \lor a \le 0$ & $a \le 0$ & Delete operand \\
+    M3 & deposit  & \texttt{balance += amount} & \texttt{balance -= amount} & Replace arithmetic \\
+    M4 & withdraw & $a > b$ & $a \ge b$ & Boundary change \\
+    M5 & withdraw & $C \lor S \lor a \le 0$ & $C \lor a \le 0$ & Delete operand \\
+    M6 & withdraw & \texttt{balance -= amount} & \texttt{balance += amount} & Replace arithmetic \\
+    M7 & withdraw & $C \lor S \lor a \le 0$ & $C \lor S$ & Delete operand \\
+    \bottomrule
+  \end{tabular}\par\smallskip
+  {\footnotesize\textcolor{muted}{$a$ denotes the amount and $b$ the balance.
+  $C$ and $S$ test for \texttt{Closed} and \texttt{Suspended} respectively.}}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{Detecting inputs and predicted results for a fresh account with balance 1000.}
+  \label{tab:m2-inputs}
+  \small
+  \begin{tabular}{@{}llrrl@{}}
+    \toprule
+    \textbf{ID} & \textbf{Status and amount} & \textbf{Original} & \textbf{Mutant} & \textbf{Defect exposed} \\
+    \midrule
+    M1 & Verified, 0     & false, 1000 & true, 1000  & Accepts a zero deposit \\
+    M2 & Closed, 100     & false, 1000 & true, 1100  & Credits a closed account \\
+    M3 & Verified, 200   & true, 1200  & true, 800   & Subtracts a deposit \\
+    M4 & Verified, 1000  & true, 0     & false, 1000 & Rejects the full balance \\
+    M5 & Suspended, 100  & false, 1000 & true, 900   & Allows a suspended withdrawal \\
+    M6 & Verified, 300   & true, 700   & true, 1300  & Adds a withdrawal \\
+    M7 & Verified, $-50$ & false, 1000 & true, 1050  & Gains funds by withdrawing \\
+    \bottomrule
+  \end{tabular}\par\smallskip
+  {\footnotesize\textcolor{muted}{Each result gives the Boolean return value followed by the final balance.}}
+\end{table}
+
+M1 shows why the tests check the return value even when the balance stays
+unchanged. M3 and M6 show why a successful return also needs a balance
+assertion. Member 3 subsequently detected all seven changes with
+\texttt{AccountTest}, as recorded in \texttt{docs/mutation\_results.md}.
+
+\paragraph{Equivalent-mutant check.}
+Reversing the two deposit checks preserves the result for a non-null
+status. With a null status and a zero deposit, the original calls
+\texttt{equals} on null and throws. The reversed guard stops at the amount
+check and returns false. This alternative therefore depends on the input
+domain and was excluded from the seven mutants.
+
+\clearpage
+\subsection{Section B: Control Flow Graphs \& Basis Paths}
+The graphs follow revision \texttt{612ee62}. Each diamond represents one
+Boolean operand. A true OR operand or a false AND operand skips the rest
+of its expression. The outcome strings record only the checks that ran.
+For each connected graph, $V(G)=E-N+2$, where $E$ counts edges and $N$
+counts nodes. We assume finite amounts and non-null status strings.
+
+\subsubsection{\texttt{Account.deposit}}
+Two decisions give $V(G)=8-7+2=3$. A closed account goes straight to
+rejection. Other accounts reach the amount check.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[height=0.43\textheight,width=.94\linewidth,keepaspectratio]{deposit.png}
+  \caption{Control flow of \texttt{Account.deposit}.}
+  \label{fig:m2-D}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \caption{Basis paths for \texttt{deposit} and their white-box tests.}
+  \label{tab:m2-D}
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}ll l l l@{}}
+    \toprule
+    \textbf{Path} & \textbf{Outcomes} & \textbf{Node sequence} & \textbf{Return} & \textbf{Tests} \\
+    \midrule
+    D1 & \texttt{T} & $1\to 2\to 4\to 7$ & false & WB19 \\
+    D2 & \texttt{FT} & $1\to 2\to 3\to 4\to 7$ & false & WB17, WB18 \\
+    D3 & \texttt{FF} & $1\to 2\to 3\to 5\to 6\to 7$ & true & WB16 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\subsection{Section B: Control Flow Graphs \& Basis Paths}
+All three paths are independent. WB17 and WB18 cover zero and negative
+amounts on the same path. WB16 checks both the successful return and the
+increase in balance.
 
-\todo{Member 2: Insert the 4 CFG figures from \texttt{docs/member2/diagrams/} (\texttt{deposit.svg}, \texttt{withdraw.svg}, \texttt{transfer.svg}, \texttt{validateTransactionMetrics.svg} --- export PNG copies to \texttt{docs/report/figures/} if using \texttt{pdflatex}), cyclomatic complexity values (3, 5, 8, 7), and basis path tables from \texttt{docs/member2/WhiteBox\_Testing.md}.}
+\clearpage
+\subsubsection{\texttt{Account.withdraw}}
+Four decisions give $V(G)=13-10+2=5$. The method checks the account
+state and amount before comparing the withdrawal with available funds.
 
+\begin{figure}[H]
+  \centering
+  \includegraphics[height=0.51\textheight,width=.94\linewidth,keepaspectratio]{withdraw.png}
+  \caption{Control flow of \texttt{Account.withdraw}.}
+  \label{fig:m2-W}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \caption{Basis paths for \texttt{withdraw} and their white-box tests.}
+  \label{tab:m2-W}
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}ll l l l@{}}
+    \toprule
+    \textbf{Path} & \textbf{Outcomes} & \textbf{Node sequence} & \textbf{Return} & \textbf{Tests} \\
+    \midrule
+    W1 & \texttt{T} & $1\to 2\to 6\to 10$ & false & WB26 \\
+    W2 & \texttt{FT} & $1\to 2\to 3\to 6\to 10$ & false & WB25 \\
+    W3 & \texttt{FFT} & $1\to 2\to 3\to 4\to 6\to 10$ & false & WB21, WB22 \\
+    W4 & \texttt{FFFT} & $1\to 2\to 3\to 4\to 5\to 7\to 10$ & false & WB24 \\
+    W5 & \texttt{FFFF} & $1\to 2\to 3\to 4\to 5\to 8\to 9\to 10$ & true & WB20, WB23 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+All five paths form the basis. WB23 withdraws the full balance and leaves
+zero. WB24 attempts an overdraft and leaves the balance unchanged. This
+pair distinguishes the strict comparison at node 5 from the M4 boundary change.
+
+\clearpage
+\subsubsection{\texttt{Account.transfer}}
+Seven decisions give $V(G)=21-15+2=8$. The source checks precede the
+amount checks. A null target stops the method before it reads the target status.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[height=0.51\textheight,width=.94\linewidth,keepaspectratio]{transfer.png}
+  \caption{Control flow of \texttt{Account.transfer}.}
+  \label{fig:m2-T}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \caption{Basis paths for \texttt{transfer} and their white-box tests.}
+  \label{tab:m2-T}
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}ll l l l@{}}
+    \toprule
+    \textbf{Path} & \textbf{Outcomes} & \textbf{Node sequence} & \textbf{Return} & \textbf{Tests} \\
+    \midrule
+    T1 & \texttt{T} & $1\to 2\to 9\to 15$ & false & WB32 \\
+    T2 & \texttt{FT} & $1\to 2\to 3\to 9\to 15$ & false & WB33 \\
+    T3 & \texttt{FFT} & $1\to 2\to 3\to 4\to 10\to 15$ & false & WB28, WB29 \\
+    T4 & \texttt{FFFT} & $1\to 2\to 3\to 4\to 5\to 10\to 15$ & false & WB30 \\
+    T5 & \texttt{FFFFT} & $1\to 2\to 3\to 4\to 5\to 6\to 10\to 15$ & false & WB31 \\
+    T6 & \texttt{FFFFFT} & $1\to 2\to 3\to 4\to 5\to 6\to 7\to 11\to 15$ & false & WB34 \\
+    T7 & \texttt{FFFFFFT} & $1\to 2\to 3\to 4\to 5\to 6\to 7\to 8\to 11\to 15$ & false & WB35 \\
+    T8 & \texttt{FFFFFFF} & $1\to 2\to 3\to 4\to 5\to 6\to 7\to 8\to 12\to 13\to 14\to 15$ & true & WB27 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+All eight paths are independent. WB30 requests 1000.01 with 1500 available
+and a limit of 1000. WB31 requests 500.01 with only 500 available. These
+inputs isolate the two rejection checks. WB27 transfers exactly 1000 and
+checks that the balances change from 1500 and 50 to 500 and 1050.
+
+\clearpage
+\subsubsection{\texttt{TransactionProcessor.validateTransactionMetrics}}
+Six decisions give $V(G)=18-13+2=7$. The validator reads the status,
+amount and credit score. It ignores the balance argument.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[height=0.49\textheight,width=.94\linewidth,keepaspectratio]{validateTransactionMetrics.png}
+  \caption{Control flow of \texttt{TransactionProcessor.validateTransactionMetrics}.}
+  \label{fig:m2-P}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \caption{Feasible paths for \texttt{validateTransactionMetrics} and their white-box tests.}
+  \label{tab:m2-P}
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}ll l l l@{}}
+    \toprule
+    \textbf{Path} & \textbf{Outcomes} & \textbf{Node sequence} & \textbf{Return} & \textbf{Tests} \\
+    \midrule
+    P1 & \texttt{T} & $1\to 2\to 8\to 13$ & false & WB01 \\
+    P2 & \texttt{FT} & $1\to 2\to 3\to 9\to 13$ & false & WB02, WB03 \\
+    P3 & \texttt{FFTT} & $1\to 2\to 3\to 4\to 5\to 10\to 13$ & false & WB05 \\
+    P4 & \texttt{FFTFF} & $1\to 2\to 3\to 4\to 5\to 6\to 12\to 13$ & true & WB04 \\
+    P5 & \texttt{FFTFTF} & $1\to 2\to 3\to 4\to 5\to 6\to 7\to 12\to 13$ & true & WB15 \\
+    P6 & \texttt{FFFTT} & $1\to 2\to 3\to 4\to 6\to 7\to 11\to 13$ & false & WB07 \\
+    P7 & \texttt{FFFTF} & $1\to 2\to 3\to 4\to 6\to 7\to 12\to 13$ & true & WB06, WB11, WB12 \\
+    P8 & \texttt{FFFF} & $1\to 2\to 3\to 4\to 6\to 12\to 13$ & true & WB08--10, WB13--14 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+One basis is P8, P1, P2, P3, P4, P7 and P6. WB15 also covers P5 with
+a suspended account, amount 100 and score 599. This route combines edges
+already in the basis. A suspended account that passes node 5 must have
+an amount at most 100, so it cannot exceed 500 at node 7. This rules out
+the ninth structural route.
+
+\clearpage
 \subsection{White-Box Test Cases \& JaCoCo Coverage}
 
-\todo{Member 2: Summarize \texttt{WB01}--\texttt{WB46} from \texttt{docs/member2/Test\_Cases.md}, include the baseline coverage snapshot from \texttt{docs/member2/Coverage\_Report.txt} (note the updated post-Member-4 coverage in Table~\ref{tab:jacoco-member4}), and summarize \texttt{TP-01}/\texttt{TP-02} from \texttt{docs/member2/Defect\_Report.md}.}
+\begin{table}[H]
+  \centering
+  \caption{Scope and results of the 46 Member 2 tests on revision \texttt{612ee62}.}
+  \label{tab:m2-suite}
+  \small
+  \begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{8cm}r@{}}
+    \toprule
+    \textbf{Cases} & \textbf{Target} & \textbf{Checks} & \textbf{Result} \\
+    \midrule
+    WB01--15 & Validator & Closed and suspended accounts, amount boundaries at 0, 100 and 500, and score boundaries at 300, 600 and 850. & 15 passed \\
+    WB16--19 & Deposit & Positive, zero and negative amounts and a closed account. & 4 passed \\
+    WB20--26 & Withdrawal & Sign, exact balance, overdraft and state restrictions. & 7 passed \\
+    WB27--35 & Transfer & Both balances, transfer limit, insufficient funds, blocked source, null or closed target. & 9 passed \\
+    WB36--43 & Status update & Both outcomes of the Verify, Violation and Appeal guards, plus AdminAction and an unknown trigger. & 8 passed \\
+    \midrule
+    WB44--46 & Section E checks & Suspended account and scores outside the permitted range. & 3 failed \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsubsection{Baseline coverage}
+
+The coverage run combined 19 existing \texttt{AccountTest} cases with
+28 \texttt{AccountWhiteBoxTest} cases and 15 \texttt{TransactionProcessorTest}
+cases. All 62 passed. The additional tests covered six previously missed
+transfer outcomes, eleven status-update outcomes and all twelve validator
+outcomes.
+
+\begin{table}[H]
+  \centering
+  \caption{JaCoCo 0.8.12 baseline counters from \texttt{docs/member2/Coverage\_Report.txt}.}
+  \label{tab:m2-coverage}
+  \small
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    \textbf{Class} & \textbf{Instructions} & \textbf{Branches} & \textbf{Lines} & \textbf{Methods} \\
+    \midrule
+    \texttt{Account} & 156/163 & \textbf{37/37 (100\%)} & 33/36 & 7/9 \\
+    \texttt{TransactionProcessor} & 33/36 & \textbf{12/12 (100\%)} & 9/10 & 1/2 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Three methods remained uncovered. The tests skipped \texttt{setStatus} and
+\texttt{getAccountNumber} in \texttt{Account} and the default constructor of
+\texttt{TransactionProcessor}. All three are branch-free. Table~\ref{tab:jacoco-member4} reports the later implementation
+with 87 branches in \texttt{Account}. The graphs and counters above describe
+the earlier implementation.
+
+\subsubsection{Specification checks and findings}
+
+WB44--WB46 ran separately from the coverage suite. They compare the
+four-argument validator with the Section E credit score rules. Whether
+those rules also apply to this validator remains open.
+
+\begin{description}[leftmargin=1.55cm,style=nextline]
+  \item[TP-01] WB44 used a suspended account with amount 100 and score 850.
+  The validator returned true because its rejection threshold is strictly
+  above 100. Section E requires immediate rejection of suspended accounts.
+  \item[TP-02] WB45 and WB46 used verified accounts with amount 100 and
+  scores 299 and 851. Both calls returned true. Section E requires an
+  \texttt{IllegalArgumentException} for scores outside $[300,850]$.
+\end{description}
+
+WB04 and WB44 use the same input. WB04 passes because it checks the
+implemented threshold. WB44 fails because it checks the Section E rule.
+This explains how full branch coverage can coexist with a failed requirement.
