@@ -1,0 +1,71 @@
+digraph integration_test_layers {
+  graph [
+    label="Integration Testing Strategy"
+    labelloc=t
+    fontname="Arial Bold"
+    fontsize=18
+    fontcolor="#0f172a"
+    bgcolor="white"
+    rankdir=LR
+    pad=0.4
+    nodesep=0.55
+    ranksep=0.7
+  ]
+  node [
+    fontname="Arial"
+    fontsize=11
+    shape=box
+    style="rounded,filled"
+    penwidth=1.5
+    margin="0.24,0.16"
+  ]
+  edge [
+    fontname="Arial"
+    fontsize=9.5
+    color="#475569"
+    fontcolor="#334155"
+    arrowsize=0.72
+    penwidth=1.35
+  ]
+
+  subgraph cluster_real {
+    label="  Real Wiring  (IT01 – IT11)  "
+    labeljust=l
+    fontname="Arial Bold"
+    fontsize=11.5
+    fontcolor="#166534"
+    color="#86efac"
+    style="rounded"
+    bgcolor="#f0fdf4"
+    margin=18
+
+    r_test [label=<<B>Test Suite</B><BR/><FONT POINT-SIZE="9" COLOR="#166534">MutableClock</FONT>> fillcolor="#ffffff" color="#16a34a"]
+    r_ctrl [label=<<B>ClientController</B><BR/><FONT POINT-SIZE="9" COLOR="#475569">$1,000 daily limit</FONT>> fillcolor="#eff6ff" color="#2563eb"]
+    r_svc  [label=<<B>AccountService</B><BR/><FONT POINT-SIZE="9" COLOR="#475569">Lookup &amp; guards</FONT>> fillcolor="#eff6ff" color="#2563eb"]
+    r_acc  [label=<<B>Account</B><BR/><FONT POINT-SIZE="9" COLOR="#475569">State &amp; balances</FONT>> fillcolor="#eff6ff" color="#2563eb"]
+
+    r_test -> r_ctrl [label="handle*()"]
+    r_ctrl -> r_svc  [label="find / process"]
+    r_svc  -> r_acc  [label="deposit / withdraw"]
+  }
+
+  subgraph cluster_mock {
+    label="  Mockito Isolation  (IT12 – IT14)  "
+    labeljust=l
+    fontname="Arial Bold"
+    fontsize=11.5
+    fontcolor="#9a3412"
+    color="#fdba74"
+    style="rounded"
+    bgcolor="#fff7ed"
+    margin=18
+
+    m_test [label=<<B>Test Suite</B><BR/><FONT POINT-SIZE="9" COLOR="#9a3412">Mockito 5.25</FONT>> fillcolor="#ffffff" color="#ea580c"]
+    m_ctrl [label=<<B>ClientController</B><BR/><FONT POINT-SIZE="9" COLOR="#475569">Delegation logic</FONT>> fillcolor="#eff6ff" color="#2563eb"]
+    m_svc  [label=<<B>mock(AccountService)</B><BR/><FONT POINT-SIZE="9" COLOR="#991b1b">when() / verify()</FONT>> fillcolor="#fef2f2" color="#dc2626" style="rounded,filled,dashed"]
+
+    m_test -> m_ctrl [label="handle*()"]
+    m_ctrl -> m_svc  [label="delegates"]
+    m_test -> m_svc  [label="stub &amp; verify", style=dashed, color="#dc2626", fontcolor="#b91c1c", constraint=false]
+  }
+}

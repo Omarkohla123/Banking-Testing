@@ -1,0 +1,32 @@
+\section{Section E: TDD Credit Score Check \& Admin Page (Member 5)}
+\label{sec:member5}
+
+\subsection{Test Plan \& Specification (Guidelines \S 7)}
+
+\todo{Member 5: Describe the purpose, inputs (\texttt{creditScore}, \texttt{amount}, \texttt{accountStatus}), check order (1.\ account state, 2.\ range 300--850, 3.\ \$500 threshold), and how the exact denial message is returned.}
+
+\subsection{TDD Test Cases (\texttt{TDD01}--\texttt{TDD11})}
+
+\begin{table}[H]
+  \centering
+  \caption{TDD test cases for Client Credit Score Check.}
+  \begin{tabular}{@{} l l r r p{5.0cm} l @{}}
+    \toprule
+    \textbf{ID} & \textbf{Status} & \textbf{Score} & \textbf{Amount} & \textbf{Expected Result} & \textbf{Actual} \\
+    \midrule
+    TDD01 & Closed    & 750 & 100.00 & \texttt{false} (state check first) & \textit{[...]} \\
+    TDD02 & Suspended & 850 & 100.00 & \texttt{false} & \textit{[...]} \\
+    TDD03 & Verified  & 299 & 100.00 & \texttt{IllegalArgumentException} & \textit{[...]} \\
+    TDD04 & Verified  & 851 & 100.00 & \texttt{IllegalArgumentException} & \textit{[...]} \\
+    TDD05--11 & \textit{[...]} & \textit{[...]} & \textit{[...]} & \textit{[...]} & \textit{[...]} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Red--Stub--Green--Refactor Cycle \& Narrative Summary}
+
+\todo{Member 5: Include commit hashes showing Red, Stub, Green, and Refactor stages, key design decisions (e.g., \texttt{TDD11} Closed + score 900), and lessons learned.}
+
+\subsection{UI Testing: Admin Approval Page (\texttt{web/admin.html})}
+
+\todo{Member 5: Document \texttt{web/admin.html} (built on top of Member 4's \texttt{web/style.css} and \texttt{web/bank.js}), test valid and illegal transitions, audit log updates, and live cross-tab suspension locking \texttt{dashboard.html}. Send UI bugs/screenshots to Member 3.}

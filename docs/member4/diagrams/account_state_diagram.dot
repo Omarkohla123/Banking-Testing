@@ -1,0 +1,80 @@
+digraph account_state_diagram {
+  graph [
+    label="Account Lifecycle State Diagram"
+    labelloc=t
+    fontname="Arial Bold"
+    fontsize=18
+    fontcolor="#0f172a"
+    bgcolor="white"
+    rankdir=LR
+    pad=0.4
+    nodesep=0.7
+    ranksep=0.85
+    splines=true
+  ]
+  node [
+    fontname="Arial"
+    fontsize=11.5
+    style="rounded,filled"
+    penwidth=1.6
+    margin="0.22,0.15"
+  ]
+  edge [
+    fontname="Arial"
+    fontsize=9.5
+    color="#334155"
+    fontcolor="#334155"
+    arrowsize=0.75
+    penwidth=1.4
+  ]
+
+  init [
+    label=""
+    shape=circle
+    width=0.3
+    fixedsize=true
+    fillcolor="#0f172a"
+    color="#0f172a"
+  ]
+
+  unverified [
+    label=<<B>Unverified</B><BR/><FONT POINT-SIZE="9" COLOR="#475569">No transactions</FONT>>
+    shape=box
+    fillcolor="#f1f5f9"
+    color="#64748b"
+    fontcolor="#0f172a"
+  ]
+
+  verified [
+    label=<<B>Verified</B><BR/><FONT POINT-SIZE="9" COLOR="#166534">All actions allowed</FONT>>
+    shape=box
+    fillcolor="#dcfce7"
+    color="#16a34a"
+    fontcolor="#14532d"
+  ]
+
+  suspended [
+    label=<<B>Suspended</B><BR/><FONT POINT-SIZE="9" COLOR="#9a3412">Withdraw / transfer locked</FONT>>
+    shape=box
+    fillcolor="#ffedd5"
+    color="#ea580c"
+    fontcolor="#7c2d12"
+  ]
+
+  closed [
+    label=<<B>Closed</B><BR/><FONT POINT-SIZE="9" COLOR="#991b1b">Terminal state</FONT>>
+    shape=box
+    peripheries=2
+    fillcolor="#fee2e2"
+    color="#dc2626"
+    fontcolor="#7f1d1d"
+  ]
+
+  init -> unverified [label=<<B>Register</B><BR/><FONT POINT-SIZE="8.5" COLOR="#64748b">[valid data]</FONT>>]
+  unverified -> verified [label=<<B>AdminVerify</B><BR/><FONT POINT-SIZE="8.5" COLOR="#64748b">[KYC ok]</FONT>> color="#16a34a" fontcolor="#14532d"]
+  unverified -> closed [label=<<B>AdminReject</B><BR/><FONT POINT-SIZE="8.5" COLOR="#64748b">[invalid docs]</FONT>> color="#dc2626" fontcolor="#7f1d1d"]
+  verified -> suspended [label=<<B>Violation</B><BR/><FONT POINT-SIZE="8.5" COLOR="#64748b">[fraud / policy]</FONT>> color="#ea580c" fontcolor="#7c2d12"]
+  suspended -> verified [label=<<B>Appeal</B><BR/><FONT POINT-SIZE="8.5" COLOR="#64748b">[fee paid]</FONT>> color="#16a34a" fontcolor="#14532d"]
+  verified -> closed [label=<<B>AdminClose</B><BR/><FONT POINT-SIZE="8.5" COLOR="#64748b">[compliance]</FONT>> color="#dc2626" fontcolor="#7f1d1d"]
+  suspended -> closed [label=<<B>AdminClose</B><BR/><FONT POINT-SIZE="8.5" COLOR="#64748b">[permanent ban]</FONT>> color="#dc2626" fontcolor="#7f1d1d"]
+}
