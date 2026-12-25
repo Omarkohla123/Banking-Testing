@@ -9,4 +9,4 @@ Format per Team Work Plan (Page 4, Step 10): **page**, **steps to reproduce**, *
 - _No bugs logged yet — run `DashboardPageTest` and manual checklist, then record any issues with screenshots here._
 
 ## Admin Page (`web/admin.html` — Member 5)
-- _Awaiting bug notes and screenshots from Member 5._
+- _No bugs found so far_

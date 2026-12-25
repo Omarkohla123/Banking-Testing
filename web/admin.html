@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin — Account Management</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f6f9; margin: 0; padding: 32px 16px; color: #1f2937; }
+        .container { max-width: 860px; margin: 0 auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .header h1 { font-size: 24px; margin: 0; }
+        .header a { font-size: 14px; color: #2563eb; text-decoration: none; }
+        .card { background: #ffffff; border-radius: 10px; padding: 20px 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 20px; }
+        .card h2 { font-size: 18px; margin: 0 0 14px 0; }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th, td { padding: 10px 8px; border-bottom: 1px solid #e5e7eb; text-align: left; }
+        th { color: #6b7280; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+        .status { display: inline-block; padding: 4px 12px; border-radius: 999px; color: #ffffff; font-weight: bold; }
+        .status-verified { background-color: green; }
+        .status-suspended { background-color: orange; }
+        .status-closed { background-color: red; }
+        .status-unverified { background-color: #6b7280; }
+        .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+        .actions button { padding: 7px 10px; border: none; border-radius: 6px; font-size: 13px; font-weight: bold; cursor: pointer; color: #ffffff; }
+        .verify-btn { background: #15803d; }
+        .suspend-btn { background: #b45309; }
+        .close-btn { background: #b91c1c; }
+        .appeal-btn { background: #1d4ed8; }
+        .actions button:disabled { background: #9ca3af !important; cursor: not-allowed; opacity: 0.7; }
+        #auditLog { list-style: none; padding: 0; margin: 0; font-size: 14px; }
+        #auditLog li { padding: 8px 10px; border-bottom: 1px solid #e5e7eb; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>Admin — Account Management</h1>
+        <div>
+            <button id="openAllBtn" type="button" style="padding:7px 12px;border:none;border-radius:6px;background:#15803d;color:#fff;font-weight:bold;cursor:pointer;margin-right:12px;">Reset</button>
+            <a href="login.html">Logout</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Client Accounts</h2>
+        <table id="accountsTable">
+            <thead>
+            <tr>
+                <th>Account Number</th>
+                <th>Owner Name</th>
+                <th>Balance</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody id="accountsBody"></tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>Activity / Audit Log</h2>
+        <ul id="auditLog"></ul>
+    </div>
+</div>
+
+<script>
+    var STORAGE_KEY = 'banking_accounts';
+    var DEFAULT_ACCOUNTS = [
+        { accountNumber: 'ACC-1001', ownerName: 'Alice Johnson', balance: 1000.00, status: 'Verified' },
+        { accountNumber: 'ACC-1002', ownerName: 'Bob Smith', balance: 1000.00, status: 'Suspended' },
+        { accountNumber: 'ACC-1003', ownerName: 'Carol White', balance: 1000.00, status: 'Closed' },
+        { accountNumber: 'ACC-2001', ownerName: 'David Lee', balance: 500.00, status: 'Verified' }
+    ];
+
+    function loadAccounts() {
+        try {
+            var raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+                var parsed = JSON.parse(raw);
+                if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+            }
+        } catch (e) {}
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_ACCOUNTS));
+        return JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
+    }
+
+    function saveAccounts(accounts) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(accounts));
+    }
+
+    function formatCurrency(val) {
+        return '$' + Number(val).toFixed(2);
+    }
+
+    // State transition rules (same as Account.updateStatus triggers)
+    function isAllowed(status, action) {
+        if (action === 'verify') return status === 'Unverified' || status === 'Suspended';
+        if (action === 'suspend') return status === 'Verified';
+        if (action === 'close') return status !== 'Closed';
+        if (action === 'appeal') return status === 'Suspended';
+        return false;
+    }
+
+    function targetStatus(action) {
+        if (action === 'verify') return 'Verified';
+        if (action === 'suspend') return 'Suspended';
+        if (action === 'close') return 'Closed';
+        if (action === 'appeal') return 'Verified';
+        return '';
+    }
+
+    function statusClass(status) {
+        if (status === 'Verified') return 'status status-verified';
+        if (status === 'Suspended') return 'status status-suspended';
+        if (status === 'Closed') return 'status status-closed';
+        return 'status status-unverified';
+    }
+
+    function logEntry(text) {
+        var li = document.createElement('li');
+        li.textContent = new Date().toLocaleTimeString() + ' — ' + text;
+        document.getElementById('auditLog').prepend(li);
+    }
+
+    function render() {
+        var accounts = loadAccounts();
+        var tbody = document.getElementById('accountsBody');
+        tbody.innerHTML = '';
+        accounts.forEach(function (acc) {
+            var tr = document.createElement('tr');
+            tr.setAttribute('data-account', acc.accountNumber);
+
+            tr.innerHTML =
+                '<td>' + acc.accountNumber + '</td>' +
+                '<td>' + acc.ownerName + '</td>' +
+                '<td>' + formatCurrency(acc.balance) + '</td>' +
+                '<td><span class="' + statusClass(acc.status) + '">' + acc.status + '</span></td>' +
+                '<td><div class="actions">' +
+                '<button type="button" class="verify-btn" data-account="' + acc.accountNumber + '" data-action="verify"' + (isAllowed(acc.status, 'verify') ? '' : ' disabled') + '>Verify</button>' +
+                '<button type="button" class="suspend-btn" data-account="' + acc.accountNumber + '" data-action="suspend"' + (isAllowed(acc.status, 'suspend') ? '' : ' disabled') + '>Suspend</button>' +
+                '<button type="button" class="close-btn" data-account="' + acc.accountNumber + '" data-action="close"' + (isAllowed(acc.status, 'close') ? '' : ' disabled') + '>Close</button>' +
+                '<button type="button" class="appeal-btn" data-account="' + acc.accountNumber + '" data-action="appeal"' + (isAllowed(acc.status, 'appeal') ? '' : ' disabled') + '>Appeal</button>' +
+                '</div></td>';
+
+            tbody.appendChild(tr);
+        });
+
+        tbody.querySelectorAll('button:not([disabled])').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var accounts = loadAccounts();
+                var num = btn.getAttribute('data-account');
+                var action = btn.getAttribute('data-action');
+                var acc = accounts.find(function (a) { return a.accountNumber === num; });
+                if (!acc || !isAllowed(acc.status, action)) return;
+                var oldStatus = acc.status;
+                acc.status = targetStatus(action);
+                saveAccounts(accounts);
+                render();
+                logEntry(acc.accountNumber + ': ' + oldStatus + ' -> ' + acc.status + ' (' + action + ')');
+            });
+        });
+    }
+
+    render();
+
+    document.getElementById('openAllBtn').addEventListener('click', function () {
+        localStorage.removeItem('banking_accounts');
+        localStorage.removeItem('active_account');
+        location.reload();
+    });
+</script>
+</body>
+</html>
