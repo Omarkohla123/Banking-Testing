@@ -1,35 +1,1018 @@
+
 \section{Mutation Testing Results, Dashboard \& UI Bug List (Member 3)}
 \label{sec:member3}
 
+% ============================================================
+% TASK 3: MUTATION TESTING
+% ============================================================
+
 \subsection{Task 3: Mutant Kill Table}
 
-\todo{Member 3: Execute \texttt{AccountTest} only (not \texttt{AccountSpecDefectTest}) against baseline commit \texttt{612ee62} and each mutant in \texttt{mutants/M1}--\texttt{M7}, using the script in \texttt{mutants/README.md}. Fill the table below and \texttt{docs/mutation\_results.md}.}
+\subsubsection{Objective and Methodology}
+
+Mutation testing evaluates the effectiveness of an existing
+test suite by introducing deliberate faults into the source
+code and determining whether the tests detect them.
+
+Seven mutants (M1--M7) were evaluated against the original
+\texttt{AccountTest} suite, consisting of 19 JUnit test cases.
+The \texttt{AccountSpecDefectTest} class was excluded to
+ensure that the mutation score reflects the effectiveness
+of the original test suite.
+
+The following procedure was followed:
+
+\begin{enumerate}
+    \item Execute the original test suite and record the baseline.
+    \item Introduce one mutation into \texttt{Account.java}.
+    \item Execute the same test suite against the mutant.
+    \item Record the failing tests and classify the mutant.
+    \item Restore the original implementation.
+    \item Repeat independently for all seven mutants.
+\end{enumerate}
+
+The Maven command used was:
+
+\begin{lstlisting}[language=bash]
+mvn clean test -Dtest=AccountTest
+\end{lstlisting}
+
+A mutant is classified as:
+
+\begin{itemize}
+    \item \textbf{Killed:} At least one original passing test
+    fails against the mutant.
+    \item \textbf{Survived:} All original tests continue to pass.
+    \item \textbf{Equivalent:} The mutation produces no
+    observable behavioural difference.
+\end{itemize}
+
+\subsubsection{Baseline Results}
+
+According to the recorded results in
+\texttt{docs/mutation\_results.md}, all 19 original tests
+passed before introducing the mutations.
 
 \begin{table}[H]
-  \centering
-  \caption{Task 3 mutant execution outcomes.}
-  \begin{tabular}{@{} l p{3.6cm} l l l @{}}
-    \toprule
-    \textbf{Mutant} & \textbf{Catching Test / Input} & \textbf{Original Result} & \textbf{Mutant Result} & \textbf{Outcome} \\
-    \midrule
-    M1 & \textit{[zeroDeposit]} & \textit{[Pass]} & \textit{[Fail / Pass]} & \textit{[Killed / Survived]} \\
-    M2--M7 & \textit{[...]} & \textit{[...]} & \textit{[...]} & \textit{[...]} \\
-    \bottomrule
-  \end{tabular}
+    \centering
+    \caption{Original Account test suite results.}
+    \label{tab:m3-baseline}
+    \begin{tabular}{@{}lc@{}}
+        \toprule
+        \textbf{Metric} & \textbf{Result} \\
+        \midrule
+        Total tests & 19 \\
+        Passed tests & 19 \\
+        Failed tests & 0 \\
+        Success rate & 100\% \\
+        \bottomrule
+    \end{tabular}
 \end{table}
+
+\subsubsection{Mutant Execution Results}
+
+Table~\ref{tab:m3-mutants} presents the recorded results
+of the seven independent mutant executions.
+
+{\small
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{
+    @{}
+    p{0.05\textwidth}
+    p{0.23\textwidth}
+    p{0.31\textwidth}
+    p{0.10\textwidth}
+    p{0.12\textwidth}
+    p{0.08\textwidth}
+    @{}
+}
+\caption{Task 3 mutant execution outcomes.}
+\label{tab:m3-mutants}\\
+\toprule
+\textbf{ID} &
+\textbf{Mutation} &
+\textbf{Catching Test(s)} &
+\textbf{Original} &
+\textbf{Mutant} &
+\textbf{Outcome} \\
+\midrule
+\endfirsthead
+
+\toprule
+\textbf{ID} &
+\textbf{Mutation} &
+\textbf{Catching Test(s)} &
+\textbf{Original} &
+\textbf{Mutant} &
+\textbf{Outcome} \\
+\midrule
+\endhead
+
+\bottomrule
+\endfoot
+
+M1 &
+Change deposit condition from
+\texttt{amount <= 0} to \texttt{amount < 0}. &
+\texttt{zeroDeposit} &
+19 passed &
+18 passed, 1 failed &
+Killed \\
+
+\addlinespace
+
+M2 &
+Remove Closed-account deposit restriction. &
+\texttt{depositToClosed} &
+19 passed &
+18 passed, 1 failed &
+Killed \\
+
+\addlinespace
+
+M3 &
+Change deposit addition to subtraction. &
+\texttt{validDeposit}\newline
+\texttt{smallestPositive}\newline
+\texttt{Deposit}\newline
+\texttt{depositToSuspended}\newline
+\texttt{IsAllowedByCode}\newline
+\texttt{transferEqualToLimit}\newline
+\texttt{transferJustUnderLimit} &
+19 passed &
+14 passed, 5 failed &
+Killed \\
+
+\addlinespace
+
+M4 &
+Change withdrawal condition from
+\texttt{amount > balance} to
+\texttt{amount >= balance}. &
+\texttt{withdrawEqualTo}\newline
+\texttt{Balance} &
+19 passed &
+18 passed, 1 failed &
+Killed \\
+
+\addlinespace
+
+M5 &
+Remove Suspended-account withdrawal restriction. &
+\texttt{withdrawFromSuspended} &
+19 passed &
+18 passed, 1 failed &
+Killed \\
+
+\addlinespace
+
+M6 &
+Change withdrawal subtraction to addition. &
+\texttt{validWithdraw}\newline
+\texttt{withdrawEqualTo}\newline
+\texttt{Balance}\newline
+\texttt{withdrawJustUnder}\newline
+\texttt{Balance} &
+19 passed &
+16 passed, 3 failed &
+Killed \\
+
+\addlinespace
+
+M7 &
+Remove non-positive withdrawal amount validation. &
+\texttt{withdrawZero}\newline
+\texttt{withdrawNegative} &
+19 passed &
+17 passed, 2 failed &
+Killed \\
+
+\end{longtable}
+}
+
+\subsubsection{Individual Mutant Analysis}
+
+\paragraph{M1 -- Deposit Boundary Condition.}
+Changing the condition from \texttt{amount <= 0}
+to \texttt{amount < 0} incorrectly permits zero-value
+deposits. The \texttt{zeroDeposit} test detects the
+incorrect acceptance of zero.
+
+\paragraph{M2 -- Closed-Account Restriction.}
+Removing the Closed-account check allows deposits into
+accounts that should reject transactions.
+The \texttt{depositToClosed} test detects this violation.
+
+\paragraph{M3 -- Deposit Arithmetic.}
+Replacing addition with subtraction causes deposits
+to decrease the account balance.
+
+\begin{lstlisting}[language=Java]
+// Original
+balance += amount;
+
+// Mutant
+balance -= amount;
+\end{lstlisting}
+
+Five tests detect this fault, including transfer tests
+because the receiving account's deposit operation
+is affected.
+
+\paragraph{M4 -- Withdrawal Boundary Condition.}
+Replacing \texttt{amount > balance} with
+\texttt{amount >= balance} incorrectly rejects withdrawals
+equal to the available balance. The
+\texttt{withdrawEqualToBalance} test detects this fault.
+
+\paragraph{M5 -- Suspended-Account Restriction.}
+Removing the Suspended-account check permits restricted
+withdrawals. The \texttt{withdrawFromSuspended} test
+detects the violation.
+
+\paragraph{M6 -- Withdrawal Arithmetic.}
+Replacing subtraction with addition causes withdrawals
+to increase the account balance.
+
+\begin{lstlisting}[language=Java]
+// Original
+balance -= amount;
+
+// Mutant
+balance += amount;
+\end{lstlisting}
+
+Three withdrawal tests detect the incorrect balance
+calculation.
+
+\paragraph{M7 -- Withdrawal Amount Validation.}
+Removing the non-positive amount check allows zero
+and negative withdrawals. A negative withdrawal can
+incorrectly increase the account balance.
+The \texttt{withdrawZero} and \texttt{withdrawNegative}
+tests detect this fault.
+
+\subsubsection{Mutation Testing Findings}
+
+All seven mutants were killed, producing a total of
+14 test failures across seven independent executions.
+
+The results demonstrate the effectiveness of:
+
+\begin{itemize}
+    \item Boundary value analysis in detecting M1 and M4.
+    \item Account-state testing in detecting M2 and M5.
+    \item Balance assertions in detecting M3 and M6.
+    \item Invalid-input testing in detecting M7.
+\end{itemize}
+
+No additional tests were required specifically to kill
+the seven evaluated mutants.
+
+% ============================================================
+% TASK 4: MUTATION SCORE
+% ============================================================
 
 \subsection{Task 4: Mutation Score}
 
+The mutation score measures the percentage of
+non-equivalent mutants detected by the test suite.
+
 \[
-  \text{Mutation Score} = \frac{100 \times \text{Killed Mutants}}{\text{Total Mutants} - \text{Equivalent Mutants}}
+\text{Mutation Score} =
+\frac{100 \times \text{Killed Mutants}}
+{\text{Total Mutants} - \text{Equivalent Mutants}}
 \]
 
-\todo{Member 3: Substitute your measured counts (Total = 7, Equivalent, Killed, Survived) and justify any equivalent mutant claims.}
+\begin{table}[H]
+    \centering
+    \caption{Mutation testing summary.}
+    \label{tab:m3-mutation-summary}
+    \begin{tabular}{@{}lc@{}}
+        \toprule
+        \textbf{Metric} & \textbf{Count} \\
+        \midrule
+        Total mutants & 7 \\
+        Killed mutants & 7 \\
+        Surviving mutants & 0 \\
+        Equivalent mutants & 0 \\
+        Original test cases & 19 \\
+        \midrule
+        Mutation score & \textbf{100\%} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
 
-\subsection{UI Testing: Client Dashboard (\texttt{web/dashboard.html})}
+Substituting the measured values:
 
-\todo{Member 3: Document the dashboard UI checklist and \texttt{DashboardPageTest.java} results (status colors, disabled buttons per state, input validation, balance refresh, statement panel, daily transfer limit).}
+\[
+\text{Mutation Score}
+= \frac{100 \times 7}{7-0}
+= \boxed{100\%}
+\]
+
+\paragraph{Equivalent Mutant Justification.}
+
+None of the evaluated mutants were equivalent.
+Every mutant introduced an observable behavioural
+difference and caused at least one original test to fail.
+
+\paragraph{Interpretation.}
+
+The achieved mutation score demonstrates that the original
+test suite detected all seven deliberately introduced
+faults. However, a mutation score of 100\% does not
+guarantee that the banking system is defect-free.
+The result applies only to the evaluated mutation set.
+
+% ============================================================
+% SECTION C: CLIENT DASHBOARD
+% ============================================================
+
+\subsection{UI Testing: Client Dashboard
+(\texttt{web/dashboard.html})}
+
+\subsubsection{Dashboard Implementation}
+
+The Client Dashboard was implemented using HTML, CSS,
+and JavaScript. It provides clients with account information,
+transaction controls, input validation, balance updates,
+and transaction notifications.
+
+The dashboard includes:
+
+\begin{itemize}
+    \item Client name, account number, and current balance.
+    \item Colour-coded account status indicator.
+    \item Account selection menu.
+    \item Transaction amount and target account inputs.
+    \item Deposit, Withdraw, and Transfer buttons.
+    \item Validation messages and transaction notifications.
+\end{itemize}
+
+Account information is maintained using browser
+\texttt{localStorage} under the key
+\texttt{banking\_accounts}.
+
+The implementation is a browser-based simulation and
+does not directly invoke the Java
+\texttt{AccountService} or \texttt{ClientController}.
+
+\begin{table}[H]
+    \centering
+    \caption{Default dashboard account data.}
+    \label{tab:m3-accounts}
+    \begin{tabular}{@{}llll@{}}
+        \toprule
+        \textbf{Account} &
+        \textbf{Client Name} &
+        \textbf{Balance} &
+        \textbf{Status} \\
+        \midrule
+        ACC-1001 & Alice Johnson & \$1000.00 & Verified \\
+        ACC-1002 & Bob Smith & \$1000.00 & Suspended \\
+        ACC-1003 & Carol White & \$1000.00 & Closed \\
+        ACC-2001 & David Lee & \$500.00 & Verified \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsubsection{State-Dependent Transaction Controls}
+
+The \texttt{applyStatusUI()} function updates the
+status indicator and transaction button availability
+according to the selected account state.
+
+\begin{table}[H]
+    \centering
+    \caption{Transaction availability according to account state.}
+    \label{tab:m3-state-controls}
+    \begin{tabular}{@{}lllll@{}}
+        \toprule
+        \textbf{Status} &
+        \textbf{Colour} &
+        \textbf{Deposit} &
+        \textbf{Withdraw} &
+        \textbf{Transfer} \\
+        \midrule
+        Verified &
+        \textcolor{green!60!black}{Green} &
+        Enabled & Enabled & Enabled \\
+
+        Suspended &
+        \textcolor{orange}{Orange} &
+        Enabled & Disabled & Disabled \\
+
+        Closed &
+        \textcolor{red}{Red} &
+        Disabled & Disabled & Disabled \\
+
+        Unverified/Other &
+        \textcolor{red}{Red} &
+        Disabled & Disabled & Disabled \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The HTML \texttt{disabled} property prevents normal
+interaction with restricted transaction buttons.
+Suspended accounts retain deposit functionality
+according to the dashboard work plan.
+
+\subsubsection{Input Validation}
+
+The \texttt{parseAmount()} function validates transaction
+amounts before any balance modification.
+
+\begin{table}[H]
+    \centering
+    \caption{Transaction amount validation.}
+    \label{tab:m3-validation}
+    \begin{tabular}{
+        @{}
+        p{0.32\textwidth}
+        p{0.60\textwidth}
+        @{}
+    }
+        \toprule
+        \textbf{Invalid Input} &
+        \textbf{Error Message} \\
+        \midrule
+        Empty or non-numeric amount &
+        Invalid amount. Please enter a valid positive number. \\
+
+        Zero or negative amount &
+        Amount must be greater than zero. \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Invalid input causes the function to return
+\texttt{null}, preventing transaction processing.
+
+\subsubsection{Transaction Processing}
+
+\paragraph{Deposit.}
+The deposit operation validates the amount and account
+state before increasing the balance.
+
+\[
+B_{\mathrm{new}} = B_{\mathrm{old}} + A
+\]
+
+\paragraph{Withdrawal.}
+The withdrawal operation rejects Closed and Suspended
+accounts, invalid amounts, and withdrawals exceeding
+the available balance.
+
+\[
+B_{\mathrm{new}} = B_{\mathrm{old}} - A
+\]
+
+\paragraph{Transfer.}
+The transfer operation validates the source account,
+target account, amount, available balance, and
+individual transfer limit.
+
+\begin{align*}
+B_{\mathrm{source,new}}
+&= B_{\mathrm{source,old}} - A \\
+B_{\mathrm{target,new}}
+&= B_{\mathrm{target,old}} + A
+\end{align*}
+
+\begin{table}[H]
+    \centering
+    \caption{Transfer validation and error messages.}
+    \label{tab:m3-transfer-errors}
+    \begin{tabular}{
+        @{}
+        p{0.36\textwidth}
+        p{0.56\textwidth}
+        @{}
+    }
+        \toprule
+        \textbf{Invalid Scenario} &
+        \textbf{Error Message} \\
+        \midrule
+        Missing target account &
+        Target account number is required for transfer. \\
+
+        Identical source and target &
+        Cannot transfer to the same account. \\
+
+        Non-existent target &
+        Target account not found. \\
+
+        Closed target account &
+        Cannot transfer to a Closed account. \\
+
+        Amount exceeding limit &
+        Transfer exceeds the limit (\$1,000.00). \\
+
+        Insufficient balance &
+        Insufficient balance for transfer. \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsubsection{Transfer Limit}
+
+The dashboard enforces a maximum amount of
+\$1000.00 per individual transfer.
+
+\begin{lstlisting}[language=Java]
+var TRANSFER_LIMIT = 1000.00;
+
+if (amount > TRANSFER_LIMIT) {
+    showError('Transfer exceeds the limit ($1,000.00).');
+    return;
+}
+\end{lstlisting}
+
+However, cumulative daily transfer amounts are not
+tracked. Therefore, the individual transfer limit is
+implemented, while cumulative daily enforcement remains
+incomplete.
+
+\subsubsection{Balance Refresh and Notifications}
+
+Successful transactions update the relevant balances,
+round the values to two decimal places, save the account
+data, and refresh the dashboard.
+
+The client receives immediate feedback through deposit,
+withdrawal, and transfer success notifications.
+
+A separate transaction statement or transaction-history
+panel is not implemented in the reviewed repository
+snapshot.
+
+\subsubsection{Account Status Synchronization}
+
+A browser storage event listener refreshes the dashboard
+when the stored account collection changes.
+
+\begin{lstlisting}[language=Java]
+window.addEventListener('storage', function (e) {
+    if (e.key === STORAGE_KEY) {
+        render();
+    }
+});
+\end{lstlisting}
+
+This mechanism supports synchronization with the
+Administrator page when both pages share the same
+storage origin and key. Cross-page behaviour requires
+integration verification.
+
+% ============================================================
+% AUTOMATED UI TESTING
+% ============================================================
+
+\subsubsection{Automated Selenium UI Testing}
+
+Nine automated UI tests were implemented using Selenium
+WebDriver and JUnit 5 in \texttt{DashboardPageTest.java}.
+
+Each test creates a ChromeDriver instance, opens the
+dashboard, performs the required interactions, checks
+the expected results, and closes the browser.
+
+The suite can be executed using:
+
+\begin{lstlisting}[language=bash]
+mvn clean test -Dtest=DashboardPageTest
+\end{lstlisting}
+
+The reviewed repository snapshot does not contain
+Selenium execution logs. Consequently, the following
+table documents the implemented test expectations,
+while actual execution results remain pending verification.
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{
+    @{}
+    p{0.08\textwidth}
+    p{0.21\textwidth}
+    p{0.17\textwidth}
+    p{0.31\textwidth}
+    p{0.11\textwidth}
+    @{}
+}
+\caption{Client Dashboard Selenium test cases.}
+\label{tab:m3-ui-tests}\\
+\toprule
+\textbf{ID} &
+\textbf{Action} &
+\textbf{Precondition} &
+\textbf{Expected Result} &
+\textbf{Actual Result} \\
+\midrule
+\endfirsthead
+
+\toprule
+\textbf{ID} &
+\textbf{Action} &
+\textbf{Precondition} &
+\textbf{Expected Result} &
+\textbf{Actual Result} \\
+\midrule
+\endhead
+
+\bottomrule
+\endfoot
+
+UI-D01 &
+Select ACC-1001. &
+Verified account. &
+Green status label; all transaction buttons enabled. &
+Pending \\
+
+\addlinespace
+
+UI-D02 &
+Select ACC-1002. &
+Suspended account. &
+Orange status label; Deposit enabled;
+Withdraw and Transfer disabled. &
+Pending \\
+
+\addlinespace
+
+UI-D03 &
+Select ACC-1003. &
+Closed account. &
+Red status label; all transaction buttons disabled. &
+Pending \\
+
+\addlinespace
+
+UI-D04 &
+Deposit $-50$. &
+Verified; \$1000 balance. &
+Validation error; balance remains \$1000.00. &
+Pending \\
+
+\addlinespace
+
+UI-D05 &
+Withdraw 0. &
+Verified; \$1000 balance. &
+Validation error; balance remains \$1000.00. &
+Pending \\
+
+\addlinespace
+
+UI-D06 &
+Deposit \texttt{abc}. &
+Verified; \$1000 balance. &
+Invalid amount error; balance unchanged. &
+Pending \\
+
+\addlinespace
+
+UI-D07 &
+Deposit \$200. &
+Verified; \$1000 balance. &
+Balance becomes \$1200.00;
+success notification displayed. &
+Pending \\
+
+\addlinespace
+
+UI-D08 &
+Withdraw \$250. &
+Verified; \$1000 balance. &
+Balance becomes \$750.00;
+success notification displayed. &
+Pending \\
+
+\addlinespace
+
+UI-D09 &
+Transfer \$100 to ACC-2001. &
+Verified; \$1000 balance. &
+Source balance becomes \$900.00;
+success notification displayed. &
+Pending \\
+
+\end{longtable}
+}
+
+\subsubsection{Representative Selenium Test}
+
+The following test verifies that a successful deposit
+updates the displayed balance and produces a transaction
+success notification.
+
+\begin{lstlisting}[language=Java]
+@Test
+void validDepositUpdatesBalanceAndShowsNotification() {
+    selectAccount("ACC-1001");
+
+    driver.findElement(By.id("amount"))
+        .sendKeys("200");
+
+    driver.findElement(By.id("depositBtn"))
+        .click();
+
+    assertEquals("$1200.00",
+        driver.findElement(By.id("balance"))
+            .getText());
+
+    assertTrue(driver.findElement(
+        By.id("notification"))
+        .getText().contains("Deposit successful"));
+}
+\end{lstlisting}
+
+This test verifies both the functional transaction
+result and the feedback presented to the client.
+
+\subsubsection{Dashboard UI Checklist}
+
+{\small
+\begin{longtable}{
+    @{}
+    p{0.43\textwidth}
+    p{0.25\textwidth}
+    p{0.22\textwidth}
+    @{}
+}
+\caption{Dashboard implementation and testing checklist.}
+\label{tab:m3-checklist}\\
+\toprule
+\textbf{Requirement} &
+\textbf{Implementation} &
+\textbf{Automated Test} \\
+\midrule
+\endfirsthead
+
+\toprule
+\textbf{Requirement} &
+\textbf{Implementation} &
+\textbf{Automated Test} \\
+\midrule
+\endhead
+
+\bottomrule
+\endfoot
+
+Account information display &
+Implemented & Not covered \\
+
+Verified status colour &
+Implemented & UI-D01 \\
+
+Suspended status colour &
+Implemented & UI-D02 \\
+
+Closed status colour &
+Implemented & UI-D03 \\
+
+State-dependent disabled buttons &
+Implemented & UI-D01--D03 \\
+
+Negative amount validation &
+Implemented & UI-D04 \\
+
+Zero amount validation &
+Implemented & UI-D05 \\
+
+Non-numeric amount validation &
+Implemented & UI-D06 \\
+
+Deposit balance refresh &
+Implemented & UI-D07 \\
+
+Withdrawal balance refresh &
+Implemented & UI-D08 \\
+
+Transfer source balance refresh &
+Implemented & UI-D09 \\
+
+Transaction notifications &
+Implemented & UI-D07--D09 \\
+
+Individual transfer limit &
+Implemented & Not covered \\
+
+Cumulative daily transfer limit &
+Not implemented & Not covered \\
+
+Transaction statement panel &
+Not implemented & Not covered \\
+
+Administrator synchronization &
+Listener implemented & Not covered \\
+
+\end{longtable}
+}
+
+The nine implemented tests cover three account-state
+scenarios, three invalid-input scenarios, and three
+successful transaction scenarios.
+
+Additional tests are required for transfer boundaries,
+invalid target accounts, receiving-account balance
+updates, and cross-page synchronization.
+
+% ============================================================
+% MERGED UI BUG LIST
+% ============================================================
 
 \subsection{Merged UI Bug List (All Three Pages)}
 
-\todo{Member 3: Collect bug reports and screenshots from Members 1, 3, and 5 from \texttt{docs/ui\_bug\_list.md} in bullet format: page, steps to reproduce, expected vs.\ actual behavior, and screenshot.}
+The consolidated UI bug list is maintained in
+\texttt{docs/ui\_bug\_list.md} and is intended to collect
+defects from the Login, Client Dashboard, and
+Administrator pages.
+
+\subsubsection{Login Page -- Member 1}
+
+No confirmed Login page defects were documented in the
+reviewed Member 3 bug-list snapshot. The final consolidated
+list requires Member 1's defect reports.
+
+\subsubsection{Client Dashboard -- Member 3}
+
+Static source-code inspection identified the following
+potential defects and incomplete requirements.
+These observations are distinguished from confirmed
+runtime defects.
+
+\paragraph{UI-OBS-01: Missing Cumulative Daily Transfer Limit.}
+
+\begin{itemize}
+    \item \textbf{Page:} Client Dashboard.
+    \item \textbf{Reproduction:} Use a Verified account
+    with sufficient funds and perform two transfers of
+    \$600 on the same day.
+    \item \textbf{Expected:} If the limit is cumulative,
+    the second transfer should be rejected.
+    \item \textbf{Code observation:} Each transaction
+    is checked independently against \$1000.00.
+    \item \textbf{Status:} Static finding; runtime
+    confirmation pending.
+\end{itemize}
+
+\paragraph{UI-OBS-02: Inconsistent Unverified-Account Restrictions.}
+
+\begin{itemize}
+    \item \textbf{Page:} Client Dashboard.
+    \item \textbf{Expected:} Unverified accounts must
+    not perform restricted banking transactions.
+    \item \textbf{Code observation:} Transaction buttons
+    are disabled, but transaction handlers do not
+    explicitly reject Unverified accounts.
+    \item \textbf{Impact:} Restrictions depend partly
+    on the user interface.
+    \item \textbf{Status:} Static finding; not a confirmed
+    defect through normal UI interaction.
+\end{itemize}
+
+\paragraph{UI-OBS-03: Account Selection Query Parameter.}
+
+\begin{itemize}
+    \item \textbf{Page:} Client Dashboard.
+    \item \textbf{Reproduction:} Open the dashboard with
+    \texttt{?account=ACC-1001}, then select ACC-1002
+    from the account menu.
+    \item \textbf{Expected:} The newly selected account
+    should be displayed.
+    \item \textbf{Code observation:} The URL parameter
+    takes precedence over the stored account selection
+    and may restore the original account during rendering.
+    \item \textbf{Status:} Static finding; runtime
+    confirmation pending.
+\end{itemize}
+
+\paragraph{UI-OBS-04: Missing Transaction Statement Panel.}
+
+\begin{itemize}
+    \item \textbf{Page:} Client Dashboard.
+    \item \textbf{Reproduction:} Complete a transaction
+    and attempt to review previous transactions.
+    \item \textbf{Expected:} A statement panel should
+    display transaction history if required.
+    \item \textbf{Code observation:} The dashboard
+    provides notifications and updated balances but
+    no separate transaction-history panel.
+    \item \textbf{Status:} Implementation gap identified
+    through source-code inspection.
+\end{itemize}
+
+\subsubsection{Administrator Page -- Member 5}
+
+No confirmed Administrator page defects were documented
+in the reviewed Member 3 bug-list snapshot. The final
+consolidated list requires Member 5's defect reports.
+
+\begin{table}[H]
+    \centering
+    \caption{Consolidated UI defect reporting status.}
+    \label{tab:m3-bug-summary}
+    \begin{tabular}{
+        @{}
+        p{0.23\textwidth}
+        p{0.17\textwidth}
+        p{0.52\textwidth}
+        @{}
+    }
+        \toprule
+        \textbf{Page} &
+        \textbf{Owner} &
+        \textbf{Reporting Status} \\
+        \midrule
+        Login &
+        Member 1 &
+        Awaiting defect reports. \\
+
+        Client Dashboard &
+        Member 3 &
+        Four static observations documented. \\
+
+        Administrator &
+        Member 5 &
+        Awaiting defect reports. \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The absence of confirmed runtime defects does not
+establish that the interfaces are defect-free.
+
+% ============================================================
+% DELIVERABLES AND CONCLUSION
+% ============================================================
+
+\subsection{Member 3 Deliverables}
+
+\begin{table}[H]
+    \centering
+    \caption{Member 3 repository deliverables.}
+    \label{tab:m3-deliverables}
+    \begin{tabular}{
+        @{}
+        p{0.46\textwidth}
+        p{0.46\textwidth}
+        @{}
+    }
+        \toprule
+        \textbf{Repository File} &
+        \textbf{Purpose} \\
+        \midrule
+
+        \texttt{web/dashboard.html} &
+        Client Dashboard implementation. \\
+
+        \texttt{DashboardPageTest.java} &
+        Nine automated Selenium UI tests. \\
+
+        \texttt{docs/mutation\_results.md} &
+        Mutant kill table and mutation score. \\
+
+        \texttt{docs/ui\_bug\_list.md} &
+        Consolidated UI defect reporting. \\
+
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The reviewed repository snapshot corresponds to
+commit \texttt{8815d11} on branch \texttt{member3}.
+
+\subsection{Member 3 Conclusion}
+
+The original 19-test JUnit suite successfully detected
+all seven introduced mutants, achieving a mutation
+score of 100\%.
+
+The results demonstrate the effectiveness of boundary
+value analysis, account-state testing, invalid-input
+validation, and balance assertions.
+
+The Client Dashboard was implemented with state-dependent
+transaction controls, input validation, persistent
+account storage, balance refresh, and transaction
+notifications.
+
+Nine automated Selenium tests were implemented to
+evaluate the principal dashboard requirements.
+
+Static inspection identified four potential defects
+or implementation gaps relating to cumulative daily
+transfer limits, Unverified-account restrictions,
+account selection, and transaction-history functionality.
+
+Remaining verification activities include recording
+Selenium execution results, confirming cross-page
+integration, and completing the consolidated UI bug
+list with contributions from Members 1 and 5.
+
+Overall, mutation testing and automated UI testing
+provide complementary approaches for evaluating the
+banking system's fault-detection capability and
+observable client-side behaviour.
