@@ -1,0 +1,146 @@
+\documentclass[11pt,a4paper]{article}
+
+% ============================================================
+% Packages (standard TeX Live / Overleaf compatible)
+% ============================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{amsmath}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=navy,urlcolor=accent,citecolor=navy]{hyperref}
+
+\emergencystretch=2em
+
+% ============================================================
+% Colors & Theme
+% ============================================================
+\definecolor{navy}{HTML}{0F172A}
+\definecolor{accent}{HTML}{1D4ED8}
+\definecolor{muted}{HTML}{475569}
+\definecolor{codebg}{HTML}{F8FAFC}
+\definecolor{bordercol}{HTML}{CBD5E1}
+\definecolor{todobg}{HTML}{FFFBEB}
+\definecolor{todoborder}{HTML}{D97706}
+
+% Image search paths (works locally from docs/report/)
+\graphicspath{{../member4/diagrams/}{../member2/diagrams/}{figures/}}
+
+% Header & Footer
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small\textcolor{muted}{Banking System Testing --- Term Project}}
+\rhead{\small\textcolor{muted}{CSE341 / CSE338 / CSE225 --- Fall 2026}}
+\cfoot{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{14pt}
+
+% Code listing style
+\lstset{
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{bordercol},
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{accent}\bfseries,
+  commentstyle=\color{muted}\itshape,
+  stringstyle=\color{teal},
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=4,
+  showstringspaces=false
+}
+
+% Helper macro for teammate placeholders
+\newcommand{\todo}[1]{%
+  \begin{center}
+    \fcolorbox{todoborder}{todobg}{%
+      \parbox{0.94\textwidth}{\small\textbf{TODO:} #1}%
+    }
+  \end{center}
+}
+
+% Caption formatting
+\captionsetup{font=small,labelfont=bf,skip=6pt}
+
+% ============================================================
+% Document
+% ============================================================
+\begin{document}
+
+% ---------- Title Page ----------
+\begin{titlepage}
+  \centering
+  \vspace*{1.8cm}
+  {\large\textsc{Software Testing, Verification and Validation}\par}
+  {\normalsize\textcolor{muted}{CSE341 $\cdot$ CSE338 $\cdot$ CSE225 \quad|\quad Fall 2026}\par}
+
+  \vspace{2.2cm}
+  {\color{accent}\rule{\textwidth}{1.5pt}\par}
+  \vspace{0.7cm}
+  {\Huge\bfseries\color{navy} Testing a Banking System\par}
+  \vspace{0.35cm}
+  {\Large\textcolor{muted}{Term Project Technical Report}\par}
+  \vspace{0.7cm}
+  {\color{accent}\rule{\textwidth}{1.5pt}\par}
+
+  \vspace{2.0cm}
+  \textbf{Instructor:} Dr.\ Islam El-Maddah
+
+  \vspace{1.2cm}
+  \begin{tabular}{@{} l l l @{}}
+    \toprule
+    \textbf{Role} & \textbf{Name (ID)} & \textbf{Sections Owned} \\
+    \midrule
+    Member 1 & \textit{[Name --- ID]} & Task 1, Section A (Black-Box), Login Page \\
+    Member 2 & \textit{[Name --- ID]} & Task 2 (Mutants), Section B (White-Box, JaCoCo) \\
+    Member 3 & \textit{[Name --- ID]} & Tasks 3--4 (Mutation Score), Dashboard, UI Bug List \\
+    Member 4 & \textit{[Name --- ID]} & Section D (State-Based), Integration, Shared Web \\
+    Member 5 & \textit{[Name --- ID]} & Section E (TDD Credit Score), Admin Page \\
+    \bottomrule
+  \end{tabular}
+
+  \vfill
+  {\small\textcolor{muted}{Repository Branch: \texttt{member4} \quad|\quad Date: December 2026}\par}
+\end{titlepage}
+
+% ---------- Front Matter ----------
+\pagenumbering{roman}
+\tableofcontents
+\clearpage
+\listoffigures
+\listoftables
+\clearpage
+\pagenumbering{arabic}
+
+% ---------- Modular Sections ----------
+\input{sections/00_introduction}
+\clearpage
+\input{sections/01_member1_blackbox_login}
+\clearpage
+\input{sections/02_member2_mutants_whitebox}
+\clearpage
+\input{sections/03_member3_mutation_dashboard}
+\clearpage
+\input{sections/04_member4_state_integration}
+\clearpage
+\input{sections/05_member5_tdd_admin}
+\clearpage
+\input{sections/06_combined_defects}
+\clearpage
+\input{sections/07_conclusion}
+
+\end{document}

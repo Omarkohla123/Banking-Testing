@@ -1,0 +1,36 @@
+\section{Combined Defect Register}
+\label{sec:defects}
+
+Each finding is listed once to avoid duplicate reporting. Findings fixed on branch \texttt{member4} are marked \textbf{Fixed}; findings awaiting TA confirmation or teammate ownership remain \textbf{Open}.
+
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{} l >{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{6.0cm} >{\raggedright\arraybackslash}p{3.2cm} l @{}}
+  \caption{Consolidated defect register (code vs.\ Guidelines).}\label{tab:defects}\\
+  \toprule
+  \textbf{ID} & \textbf{Location} & \textbf{Summary} & \textbf{Owner / Notes} & \textbf{Status} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{ID} & \textbf{Location} & \textbf{Summary} & \textbf{Owner / Notes} & \textbf{Status} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  AC-01 & \texttt{Account.deposit} & \texttt{Unverified} accounts could deposit. & M1 / M4 & Fixed \\
+  AC-02 & \texttt{Account.withdraw} & \texttt{Unverified} accounts could withdraw. & M1 / M4 & Fixed \\
+  AC-03 & \texttt{Account.transfer} & \texttt{Unverified} src/dst, self-transfer, and unchecked \texttt{target.deposit()} return. & M4 & Fixed \\
+  ST-01 & \texttt{Account.updateStatus} & Missing \texttt{AdminVerify}, \texttt{AdminReject}, \texttt{AdminClose}; \texttt{Closed} not guarded as terminal. & M4 (legacy aliases kept) & Fixed \\
+  CC-01 & \texttt{ClientController} & Daily \$1,000 limit checked per call only, not cumulatively per day. & M4 (\texttt{Clock} + \texttt{BigDecimal}) & Fixed \\
+  CC-02 & \texttt{ClientController} & Transfer error printed \texttt{(\$1000.0)} instead of \texttt{(\$1,000.00)}. & M4 & Fixed \\
+  UI-01 & \texttt{dashboard.html} & Invalid \texttt{?account=ACC-9999} poisoned \texttt{localStorage}. & M4 & Fixed \\
+  UI-02 & \texttt{dashboard.html} & \texttt{0.001} silently rounded to \$0 change while reporting success. & M4 & Fixed \\
+  UI-03 & \texttt{dashboard.html} & Errors rendered twice (\texttt{\#errorMsg} and \texttt{\#notification}). & M4 & Fixed \\
+  UI-04 & \texttt{dashboard.html} & \texttt{Unverified} styled red as \texttt{status-closed}. & M4 & Fixed \\
+  UI-05 & \texttt{login.html} & Whitespace-only Client ID showed format error; no account handoff to dashboard. & M4 & Fixed \\
+  TP-01 & \texttt{TransactionProcessor} & Allows \texttt{Suspended} when amount $\leq 100$. & M2 / M5 (TA confirm) & Open \\
+  TP-02 & \texttt{TransactionProcessor} & Scores outside 300--850 do not throw \texttt{IllegalArgumentException}. & M2 / M5 (TA confirm) & Open \\
+  AMB-01 & Guidelines \S 2 vs.\ \S 3 & \texttt{Suspended} enables Deposit in \S 2 but says ``view-only'' in \S 3. & Team (TA confirm) & Open \\
+  \textit{[...]} & \textit{[Other UI/TDD bugs]} & \textit{[Members 1, 3, 5 add remaining entries here]} & \textit{[M1 / M3 / M5]} & \textit{[Open]} \\
+\end{longtable}
+}

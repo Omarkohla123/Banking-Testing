@@ -1,0 +1,191 @@
+\section{State-Based Testing, Integration Testing \& Shared Web Layer (Member 4)}
+\label{sec:member4}
+
+This section documents the technical implementation and verification performed on branch \texttt{member4} (commit \texttt{5b995e0}): Section D (State-Based Testing), Integration Testing (\texttt{ClientController} $\rightarrow$ \texttt{AccountService} $\rightarrow$ \texttt{Account}), the shared web store (\texttt{web/style.css} and \texttt{web/bank.js}), and targeted bug fixes. To preserve teammate work, \texttt{TransactionProcessor.java} and \texttt{mutants/M1}--\texttt{M7/} were intentionally left unchanged.
+
+% ------------------------------------------------------------
+\subsection{Section D: State-Based Testing}
+
+\subsubsection{Account Lifecycle \& State Transition Matrix}
+
+In \texttt{src/main/java/banking/Account.java}, lifecycle transitions are resolved by a single private method, \texttt{resolveTargetStatus(String trigger)}, shared by \texttt{canTransition(String)} and \texttt{updateStatus(String)}. This removes duplicate switch logic and dead \texttt{default} branches. The implementation supports all Guidelines \S 3 triggers (\texttt{AdminVerify}, \texttt{AdminReject}, \texttt{Violation}, \texttt{AdminClose}, \texttt{Appeal}) as well as legacy starter-code aliases (\texttt{Verify}, \texttt{AdminAction}) so Member 2's \texttt{AccountWhiteBoxTest} remains green. \texttt{Closed} is strictly terminal: every trigger and operation is rejected.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{account_state_diagram.png}
+  \caption{Account lifecycle state diagram derived from Guidelines \S 3. Double border denotes the terminal \texttt{Closed} state.}
+  \label{fig:state-diagram}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{state_transition_matrix.png}
+  \caption{State transition matrix with legal, illegal, legacy-alias, and terminal cells mapped to \texttt{StateBasedTest.java} (\texttt{ST01}--\texttt{ST26}).}
+  \label{fig:state-matrix}
+\end{figure}
+
+\subsubsection{State-Dependent Feature Access}
+
+\begin{table}[H]
+  \centering
+  \caption{Permitted and blocked operations per account state in \texttt{Account.java} and \texttt{web/bank.js}.}
+  \begin{tabular}{@{} l c c c c @{}}
+    \toprule
+    \textbf{State} & \textbf{deposit()} & \textbf{withdraw()} & \textbf{transfer() (src)} & \textbf{transfer() (dst)} \\
+    \midrule
+    \texttt{Unverified} & Blocked & Blocked & Blocked & Blocked \\
+    \texttt{Verified}   & Allowed & Allowed & Allowed & Allowed \\
+    \texttt{Suspended}  & Allowed$^{\dagger}$ & Blocked & Blocked & Allowed \\
+    \texttt{Closed}     & Blocked & Blocked & Blocked & Blocked \\
+    \bottomrule
+  \end{tabular}\par\vspace{5pt}
+  {\footnotesize\textcolor{muted}{$^{\dagger}$Guidelines \S 2 enables Deposit when Suspended while \S 3 calls the state ``view-only''; retained for compatibility with \texttt{AccountTest} and flagged for TA confirmation.}}
+\end{table}
+
+\subsubsection{State-Based Test Suite (\texttt{ST01}--\texttt{ST36})}
+
+All 36 JUnit 5 executions in \texttt{src/test/java/banking/StateBasedTest.java} passed (\texttt{36 run, 0 failed, 0 errors}).
+
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{} l >{\raggedright\arraybackslash}p{5.8cm} >{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{4.3cm} l @{}}
+  \caption{State-based test cases (\texttt{StateBasedTest.java}).}\label{tab:st-cases}\\
+  \toprule
+  \textbf{ID} & \textbf{Input} & \textbf{Precondition} & \textbf{Expected Result} & \textbf{Actual} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{ID} & \textbf{Input} & \textbf{Precondition} & \textbf{Expected Result} & \textbf{Actual} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  ST01 & \texttt{Account.register("ACC-3001", 500)} & Initial & Status \texttt{Unverified}, bal 500 & Pass \\
+  ST02 & \texttt{updateStatus("AdminVerify")} & \texttt{Unverified} & \texttt{true}; \texttt{Verified} & Pass \\
+  ST03 & \texttt{updateStatus("AdminReject")} & \texttt{Unverified} & \texttt{true}; \texttt{Closed} & Pass \\
+  ST04 & \texttt{updateStatus("Violation")} & \texttt{Verified} & \texttt{true}; \texttt{Suspended} & Pass \\
+  ST05 & \texttt{updateStatus("AdminClose")} & \texttt{Verified} & \texttt{true}; \texttt{Closed} & Pass \\
+  ST06 & \texttt{updateStatus("Appeal")} & \texttt{Suspended} & \texttt{true}; \texttt{Verified} & Pass \\
+  ST07 & \texttt{updateStatus("AdminClose")} & \texttt{Suspended} & \texttt{true}; \texttt{Closed} & Pass \\
+  ST08 & \texttt{updateStatus("Violation")} & \texttt{Unverified} & \texttt{false}; unchanged & Pass \\
+  ST09 & \texttt{updateStatus("AdminClose")} & \texttt{Unverified} & \texttt{false}; unchanged & Pass \\
+  ST10 & \texttt{updateStatus("Appeal")} & \texttt{Unverified} & \texttt{false}; unchanged & Pass \\
+  ST11 & \texttt{updateStatus("AdminVerify")} & \texttt{Verified} & \texttt{false}; unchanged & Pass \\
+  ST12 & \texttt{updateStatus("AdminReject")} & \texttt{Verified} & \texttt{false}; unchanged & Pass \\
+  ST13 & \texttt{updateStatus("Appeal")} & \texttt{Verified} & \texttt{false}; unchanged & Pass \\
+  ST14 & \texttt{updateStatus("AdminVerify")} & \texttt{Suspended} & \texttt{false}; unchanged & Pass \\
+  ST15 & \texttt{updateStatus("AdminReject")} & \texttt{Suspended} & \texttt{false}; unchanged & Pass \\
+  ST16 & \texttt{updateStatus("Violation")} & \texttt{Suspended} & \texttt{false}; unchanged & Pass \\
+  ST17 & \texttt{updateStatus("AdminVerify")} & \texttt{Closed} & \texttt{false}; unchanged & Pass \\
+  ST18 & \texttt{updateStatus("AdminReject")} & \texttt{Closed} & \texttt{false}; unchanged & Pass \\
+  ST19 & \texttt{updateStatus("Violation")} & \texttt{Closed} & \texttt{false}; unchanged & Pass \\
+  ST20 & \texttt{updateStatus("AdminClose")} & \texttt{Closed} & \texttt{false}; unchanged & Pass \\
+  ST21 & \texttt{updateStatus("Appeal")} & \texttt{Closed} & \texttt{false}; unchanged & Pass \\
+  ST22 & \texttt{updateStatus("Verify")} & \texttt{Unverified} & Legacy alias $\rightarrow$ \texttt{Verified} & Pass \\
+  ST23 & \texttt{updateStatus("AdminAction")} & \texttt{Unverified} & Legacy alias $\rightarrow$ \texttt{Closed} & Pass \\
+  ST24 & \texttt{updateStatus("AdminAction")} & \texttt{Verified} & Legacy alias $\rightarrow$ \texttt{Closed} & Pass \\
+  ST25 & \texttt{updateStatus("AdminAction")} & \texttt{Suspended} & Legacy alias $\rightarrow$ \texttt{Closed} & Pass \\
+  ST26 & \texttt{Verify}, \texttt{AdminAction}, \texttt{Violation}, \texttt{Appeal}, \texttt{Unknown}, \texttt{null} & \texttt{Closed} & All rejected; stays \texttt{Closed} & Pass \\
+  ST27 & \texttt{null} status / \texttt{null} or unknown trigger & Various & No NPE; returns \texttt{false} & Pass \\
+  ST28 & deposit / withdraw / transfer (src \& dst) & \texttt{Unverified} (1000) & All \texttt{false}; balances unchanged & Pass \\
+  ST29 & deposit(100), withdraw(50), transfer(250) & \texttt{Verified} (1000$\rightarrow$200) & All \texttt{true}; bal 800 / 450 & Pass \\
+  ST30 & withdraw(50), transfer(50), deposit(100) & \texttt{Suspended} (1000) & W/T \texttt{false}; D \texttt{true} (1100) & Pass \\
+  ST31 & deposit / withdraw / transfer (src \& dst) & \texttt{Closed} (1000) & All \texttt{false}; balances unchanged & Pass \\
+  ST32 & self-transfer, \texttt{NaN}, \texttt{Infinity}, \texttt{null} dst status & \texttt{Verified} (1000) & All \texttt{false}; balances unchanged & Pass \\
+  ST33 & Register $\rightarrow$ Verify $\rightarrow$ ops $\rightarrow$ Violation $\rightarrow$ Appeal $\rightarrow$ Close & \texttt{ACC-4001} (0) & All lifecycle rules hold & Pass \\
+  ST34 & Register $\rightarrow$ Reject $\rightarrow$ Verify $\rightarrow$ deposit & \texttt{ACC-4003} (0) & Stays \texttt{Closed}; op blocked & Pass \\
+  ST35 & Verified $\rightarrow$ Violation $\rightarrow$ AdminClose $\rightarrow$ Appeal & \texttt{ACC-4004} (300) & Stays \texttt{Closed}; op blocked & Pass \\
+  ST36 & \texttt{AdminAction} on \texttt{"Frozen"}; failing target deposit & Unknown / failing dst & \texttt{false}; source balance preserved & Pass \\
+\end{longtable}
+}
+
+% ------------------------------------------------------------
+\subsection{Integration Testing}
+
+Integration tests combine \textbf{real layered wiring} (\texttt{IT01}--\texttt{IT11}) with \textbf{Mockito-isolated delegation checks} (\texttt{IT12}--\texttt{IT14}). In \texttt{ClientController.java}, the \$1,000.00 daily limit is tracked cumulatively per \texttt{(LocalDate, accountNumber)} using an injectable \texttt{Clock} and \texttt{BigDecimal} arithmetic so fractional transfers (\texttt{333.33 + 333.33 + 333.34}) sum exactly to \texttt{1000.00} and reset automatically on the next day. The error string now matches Guidelines \S 4 exactly: \texttt{Transfer failed: Check status, balance, or transfer limit (\$1,000.00)}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{integration_test_layers.png}
+  \caption{Real end-to-end integration (\texttt{IT01}--\texttt{IT11}) vs.\ Mockito-isolated delegation tests (\texttt{IT12}--\texttt{IT14}).}
+  \label{fig:it-layers}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{transfer_sequence_diagram.png}
+  \caption{Transfer integration sequence showing lookup, daily limit calculation, atomic \texttt{target.deposit()} check, and rollback path.}
+  \label{fig:transfer-seq}
+\end{figure}
+
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{} l >{\raggedright\arraybackslash}p{5.8cm} >{\raggedright\arraybackslash}p{2.7cm} >{\raggedright\arraybackslash}p{4.5cm} l @{}}
+  \caption{Integration test cases (\texttt{ClientControllerIntegrationTest.java}).}\label{tab:it-cases}\\
+  \toprule
+  \textbf{ID} & \textbf{Input} & \textbf{Precondition} & \textbf{Expected Result} & \textbf{Actual} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{ID} & \textbf{Input} & \textbf{Precondition} & \textbf{Expected Result} & \textbf{Actual} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  IT01 & \texttt{handleDeposit("ACC-1001", 250)} & \texttt{Verified} (2500) & ``Deposit successful'', bal 2750 & Pass \\
+  IT02 & \texttt{handleDeposit}: Closed, Unverified, 0, $-50$, missing & Mixed & ``Deposit failed\dots''; unchanged & Pass \\
+  IT03 & \texttt{handleWithdrawal("ACC-1001", 500)} & \texttt{Verified} (2500) & ``Withdrawal successful'', bal 2000 & Pass \\
+  IT04 & \texttt{handleWithdrawal}: Susp., Closed, Unver., overdraft, $\leq 0$, missing & Mixed & ``Withdrawal failed\dots''; unchanged & Pass \\
+  IT05 & \texttt{handleTransfer(..., 1000.00)} & \texttt{Verified} (2500$\rightarrow$200) & Success; 1500/1200; rem.\ limit 0 & Pass \\
+  IT06 & \texttt{handleTransfer(..., 1000.01)} & \texttt{Verified} (2500$\rightarrow$200) & Exact \S 4 msg; totals unchanged & Pass \\
+  IT07 & missing src/dst, invalid states, self, $\leq 0$, overdraft & Mixed & Not found or exact \S 4 msg & Pass \\
+  IT08 & 600 + 400 + 0.01 same day; 250 next day & \texttt{MutableClock} & 0.01 blocked; next-day 250 passes & Pass \\
+  IT09 & 333.33 + 333.33 + 333.34 + 0.01 & \texttt{Verified} (2500$\rightarrow$200) & Exact \texttt{BigDecimal} sum; 0.01 fails & Pass \\
+  IT10 & Verify $\rightarrow$ deposit; Violation $\rightarrow$ W/T; Appeal $\rightarrow$ W & Live state change & Immediately reflected in controller & Pass \\
+  IT11 & Null guards \& \texttt{getAccounts()} immutability & Default service & Throws \texttt{IAE}/\texttt{UOE}; returns null/0 & Pass \\
+  IT12 & Mocked \texttt{processDeposit} (\texttt{true}/\texttt{false}) & Mockito mock & Messages + \texttt{verifyNoMoreInteractions} & Pass \\
+  IT13 & Mocked \texttt{processWithdrawal} (\texttt{true}/\texttt{false}) & Mockito mock & Messages + \texttt{verifyNoMoreInteractions} & Pass \\
+  IT14 & Mocked \texttt{findAccount} + null ctor args & Mockito mock & Delegation verified; null ctor throws \texttt{NPE} & Pass \\
+\end{longtable}
+}
+
+% ------------------------------------------------------------
+\subsection{Shared Web Architecture (\texttt{style.css} \& \texttt{bank.js})}
+
+To give all three pages a single synchronized source of truth without external dependencies, Member 4 implemented \texttt{web/style.css} and \texttt{web/bank.js} (\texttt{window.BankStore}). Existing \texttt{localStorage} keys (\texttt{banking\_accounts}, \texttt{active\_account}) remain backward-compatible with Member 3's dashboard while adding \texttt{banking\_audit\_log}, \texttt{banking\_daily\_transfers}, and \texttt{banking\_transactions}. Both \texttt{login.html} and \texttt{dashboard.html} were refactored onto these shared assets; Member 5's \texttt{admin.html} can invoke \texttt{transitionStatus()}, \texttt{getAuditLog()}, and trigger real-time dashboard lockouts via browser \texttt{storage} events.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth]{shared_web_architecture.png}
+  \caption{Shared web layer connecting \texttt{login.html}, \texttt{dashboard.html}, and \texttt{admin.html} through \texttt{window.BankStore} and \texttt{localStorage}.}
+  \label{fig:web-arch}
+\end{figure}
+
+% ------------------------------------------------------------
+\subsection{Verification Summary \& JaCoCo Coverage}
+
+Maven dependencies \texttt{mockito-core} (\texttt{5.25.0}) and \texttt{jacoco-maven-plugin} (\texttt{0.8.14}) were updated in \texttt{pom.xml} to support JDK 25 bytecode while staying compatible with Java 17/21. Across all suites, \textbf{142/142 tests passed}:
+
+\begin{itemize}[leftmargin=*,noitemsep,topsep=4pt]
+  \item \textbf{Java suites (114/114):} \texttt{AccountTest} (19), \texttt{AccountSpecDefectTest} (2), \texttt{AccountWhiteBoxTest} (28), \texttt{TransactionProcessorTest} (15), \texttt{StateBasedTest} (36), and \texttt{ClientController\allowbreak IntegrationTest} (14).
+  \item \textbf{Selenium UI suites (28/28, headless Chrome):} \texttt{LoginPageTest} (13) and \texttt{DashboardPageTest} (15).
+\end{itemize}
+
+\begin{table}[H]
+  \centering
+  \caption{JaCoCo code coverage measured on branch \texttt{member4} (\texttt{target/site/jacoco/jacoco.csv}).}
+  \label{tab:jacoco-member4}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{} l r r r r @{}}
+    \toprule
+    \textbf{Class} & \textbf{Instructions} & \textbf{Branches} & \textbf{Lines} & \textbf{Methods} \\
+    \midrule
+    \texttt{banking.Account}              & 288 / 292 (98.63\%) & \textbf{87 / 87 (100.00\%)} & 67 / 69 (97.10\%) & 12 / 13 (92.31\%) \\
+    \texttt{banking.AccountService}       & \textbf{74 / 74 (100.00\%)} & \textbf{12 / 12 (100.00\%)} & \textbf{20 / 20 (100.00\%)} & \textbf{6 / 6 (100.00\%)} \\
+    \texttt{banking.ClientController}     & \textbf{161 / 161 (100.00\%)} & \textbf{16 / 16 (100.00\%)} & \textbf{40 / 40 (100.00\%)} & \textbf{9 / 9 (100.00\%)} \\
+    \texttt{banking.TransactionProcessor} & 33 / 36 (91.67\%) & \textbf{12 / 12 (100.00\%)} & 9 / 10 (90.00\%) & 1 / 2 (50.00\%) \\
+    \midrule
+    \textbf{Total} & \textbf{556 / 563 (98.76\%)} & \textbf{127 / 127 (100.00\%)} & \textbf{136 / 139 (97.84\%)} & \textbf{28 / 30 (93.33\%)} \\
+    \bottomrule
+  \end{tabular}}
+\end{table}

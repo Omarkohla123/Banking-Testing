@@ -1,0 +1,27 @@
+\section{Black-Box Testing, Task 1 \& Login Page (Member 1)}
+\label{sec:member1}
+
+\subsection{Task 1: Original JUnit Test Suite (\texttt{AccountTest})}
+
+\todo{Member 1: Paste the summary table for all 19 tests in \texttt{AccountTest.java} (ID, Input, Precondition, Expected Result, Actual Result) and note the 2 specification failures reproduced in \texttt{AccountSpecDefectTest.java}.}
+
+\begin{table}[H]
+  \centering
+  \caption{Task 1 test cases for \texttt{Account.deposit()} and \texttt{Account.withdraw()}.}
+  \begin{tabular}{@{} l p{3.2cm} p{2.8cm} p{3.4cm} l @{}}
+    \toprule
+    \textbf{ID} & \textbf{Input} & \textbf{Precondition} & \textbf{Expected Result} & \textbf{Actual} \\
+    \midrule
+    BB01 & \textit{[e.g., deposit(200)]} & \textit{[Verified, 1000]} & \textit{[true, bal 1200]} & \textit{[Pass]} \\
+    BB02 & \textit{[...]} & \textit{[...]} & \textit{[...]} & \textit{[...]} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Section A: Equivalence Partitioning \& Boundary Value Analysis}
+
+\todo{Member 1: Add the EP table (invalid/valid amounts, Closed, Suspended, Unverified) and BVA table (deposit: $-1$, $0$, $0.01$; withdraw: balance$-0.01$, balance, balance$+0.01$; transfer: $999.99$, $1000.00$, $1000.01$).}
+
+\subsection{UI Testing: Login \& Role Selection Page (\texttt{web/login.html})}
+
+\todo{Member 1: Summarize \texttt{LoginPageTest.java} test cases (Client ID, Password/PIN, Role selection, routing), list any UI bugs found, and attach screenshots in \texttt{docs/report/figures/}.}
