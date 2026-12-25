@@ -20,22 +20,32 @@ class AccountTest {
         assertTrue(verified.deposit(200));
         assertEquals(1200.0, verified.getBalance());
     }
+    // Amount < 0 slightly
+    @Test void depositJustBelowZero() {
+        assertFalse(verified.deposit(-1));
+        assertEquals(1000.0, verified.getBalance());
+    }
+    //Amount = 0
     @Test void zeroDeposit() {
         assertFalse(verified.deposit(0));
         assertEquals(1000.0, verified.getBalance());
     }
+    //Amount <<< 0
     @Test void negativeDeposit() {
         assertFalse(verified.deposit(-100));
         assertEquals(1000.0, verified.getBalance());
     }
+    //Amount > 0
     @Test void smallestPositiveDeposit() {
         assertTrue(verified.deposit(0.01));
         assertEquals(1000.01, verified.getBalance(), 0.0001);
     }
+    //Status = closed
     @Test void depositToClosed() {
         assertFalse(closed.deposit(100));
         assertEquals(1000.0, closed.getBalance());
     }
+    //Status = suspended
     @Test void depositToSuspendedIsAllowedByCode() {
         assertTrue(suspended.deposit(100));
         assertEquals(1100.0, suspended.getBalance());
@@ -46,40 +56,49 @@ class AccountTest {
         assertTrue(verified.withdraw(300));
         assertEquals(700.0, verified.getBalance());
     }
+    //Withdraw > Balance
     @Test void withdrawGreaterThanBalance() {
         assertFalse(verified.withdraw(1500));
         assertEquals(1000.0, verified.getBalance());
     }
+    //Withdraw = Balance
     @Test void withdrawEqualToBalance() {
         assertTrue(verified.withdraw(1000));
         assertEquals(0.0, verified.getBalance());
     }
+    //Withdraw = Balance + 0.01 //BVA
     @Test void withdrawJustOverBalance() {
         assertFalse(verified.withdraw(1000.01));
         assertEquals(1000.0, verified.getBalance());
     }
+    //Withdraw = Balance -0.01 //BVA
     @Test void withdrawJustUnderBalance() {
         assertTrue(verified.withdraw(999.99));
         assertEquals(0.01, verified.getBalance(), 0.0001);
     }
+    //Status = suspended
     @Test void withdrawFromSuspended() {
         assertFalse(suspended.withdraw(100));
         assertEquals(1000.0, suspended.getBalance());
     }
+    //Status = closed
     @Test void withdrawFromClosed() {
         assertFalse(closed.withdraw(100));
         assertEquals(1000.0, closed.getBalance());
     }
+    //WIthdraw = 0
     @Test void withdrawZero() {
         assertFalse(verified.withdraw(0));
         assertEquals(1000.0, verified.getBalance());
     }
+    //Withdraw <0
     @Test void withdrawNegative() {
         assertFalse(verified.withdraw(-50));
         assertEquals(1000.0, verified.getBalance());
     }
 
-    // ---------- Transfer boundary (limit = 1000.00) ----------
+    //----------Boundary Analysis--------------------//
+    // ---------- Transfer boundary (limit = 1000.00) ----------//
     @Test void transferJustUnderLimit() {
         assertTrue(verified.transfer(target, 999.99, 1000.0));
         assertEquals(0.01, verified.getBalance(), 0.0001);
