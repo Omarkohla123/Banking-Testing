@@ -1,0 +1,69 @@
+digraph integration_test_layers {
+  graph [
+    label="Integration Testing Strategy: Real Wiring vs. Mockito Isolation"
+    labelloc=t
+    fontname="Arial Bold"
+    fontsize=18
+    fontcolor="#152e49"
+    bgcolor="white"
+    rankdir=LR
+    pad=0.35
+    nodesep=0.5
+    ranksep=0.65
+  ]
+  node [
+    fontname="Arial"
+    fontsize=11
+    shape=box
+    style="rounded,filled"
+    penwidth=1.5
+    margin="0.2,0.14"
+  ]
+  edge [
+    fontname="Arial"
+    fontsize=9.5
+    color="#334155"
+    fontcolor="#1e293b"
+    arrowsize=0.75
+    penwidth=1.3
+  ]
+
+  subgraph cluster_real {
+    label="Real End-to-End Integration  (IT01 – IT11)"
+    fontname="Arial Bold"
+    fontsize=12
+    fontcolor="#14532d"
+    color="#15803d"
+    style="rounded"
+    bgcolor="#f0fdf4"
+    margin=14
+
+    r_test [label=<<B>ClientControllerIntegrationTest</B><BR/><FONT POINT-SIZE="9" COLOR="#166534">IT01 – IT11 + MutableClock</FONT>> fillcolor="#dcfce7" color="#15803d"]
+    r_ctrl [label=<<B>ClientController</B><BR/><FONT POINT-SIZE="9" COLOR="#1e3a5f">Daily $1,000.00 limit<BR/>BigDecimal + exact §4 msg</FONT>> fillcolor="#e7f4ff" color="#2563eb"]
+    r_svc  [label=<<B>AccountService</B><BR/><FONT POINT-SIZE="9" COLOR="#1e3a5f">Real lookup &amp; null guards<BR/>Unmodifiable getAccounts()</FONT>> fillcolor="#e7f4ff" color="#2563eb"]
+    r_acc  [label=<<B>Account (Real)</B><BR/><FONT POINT-SIZE="9" COLOR="#1e3a5f">State matrix, Unverified block<BR/>Atomic transfer &amp; balances</FONT>> fillcolor="#e7f4ff" color="#2563eb"]
+
+    r_test -> r_ctrl [label="calls handle*() +\nadvances Clock"]
+    r_ctrl -> r_svc [label="findAccount /\nprocess*"]
+    r_svc -> r_acc [label="deposit /\nwithdraw / transfer"]
+  }
+
+  subgraph cluster_mock {
+    label="Mockito-Isolated Controller Checks  (IT12 – IT14)"
+    fontname="Arial Bold"
+    fontsize=12
+    fontcolor="#9a3412"
+    color="#c2410c"
+    style="rounded"
+    bgcolor="#fff7ed"
+    margin=14
+
+    m_test [label=<<B>ClientControllerIntegrationTest</B><BR/><FONT POINT-SIZE="9" COLOR="#9a3412">IT12 – IT14 (Mockito 5.25.0)</FONT>> fillcolor="#ffedd5" color="#c2410c"]
+    m_ctrl [label=<<B>ClientController</B><BR/><FONT POINT-SIZE="9" COLOR="#1e3a5f">Real controller logic<BR/>Constructor null checks</FONT>> fillcolor="#e7f4ff" color="#2563eb"]
+    m_svc  [label=<<B>mock(AccountService)</B><BR/><FONT POINT-SIZE="9" COLOR="#7c2d12">Stubbed via when().thenReturn()<BR/>Verified via verify() &amp;<BR/>verifyNoMoreInteractions()</FONT>> fillcolor="#fee2e2" color="#b91c1c" style="rounded,filled,dashed"]
+
+    m_test -> m_ctrl [label="invokes\nhandle*()"]
+    m_ctrl -> m_svc [label="delegation\ncalls"]
+    m_test -> m_svc [label="stub & verify", style=dashed, color="#b91c1c", fontcolor="#b91c1c", constraint=false, minlen=1]
+  }
+}

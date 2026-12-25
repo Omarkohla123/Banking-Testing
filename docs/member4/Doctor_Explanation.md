@@ -56,7 +56,8 @@ In `src/main/java/banking/Account.java`, I modeled the exact account lifecycle d
 - `ST33`–`ST35`: Three end-to-end lifecycle journeys (happy path + suspension + appeal + close; onboarding rejection; violation leading to permanent ban).
 - `ST36`: Unknown status (`"Frozen"`) blocks `AdminAction`, and `transfer()` leaves the source balance intact if `target.deposit()` fails.
 
-Full matrix and test case table are in [State_Based_Testing.md](State_Based_Testing.md).
+Full matrix and test case table are in [State_Based_Testing.md](State_Based_Testing.md).  
+Diagrams: [Account State Diagram](diagrams/account_state_diagram.svg) ([PNG](diagrams/account_state_diagram.png)) · [Visual State Transition Matrix](diagrams/state_transition_matrix.svg) ([PNG](diagrams/state_transition_matrix.png)).
 
 ---
 
@@ -80,7 +81,8 @@ I tested the full layered flow: **`ClientController → AccountService → Accou
    - `IT01`–`IT11` run against real `AccountService` and `Account` instances, including a controllable `MutableClock` for deterministic day-rollover testing.
    - `IT12`–`IT14` mock `AccountService` with Mockito to prove `ClientController` delegates correctly (`verify`, `verifyNoMoreInteractions`, constructor null guards).
 
-Full architecture diagram and test case table are in [Integration_Testing.md](Integration_Testing.md).
+Full architecture diagram and test case table are in [Integration_Testing.md](Integration_Testing.md).  
+Diagrams: [Integration Test Layers](diagrams/integration_test_layers.svg) ([PNG](diagrams/integration_test_layers.png)) · [Transfer Sequence Diagram](diagrams/transfer_sequence_diagram.svg) ([PNG](diagrams/transfer_sequence_diagram.png)) · [Shared Web Architecture](diagrams/shared_web_architecture.svg) ([PNG](diagrams/shared_web_architecture.png)).
 
 ---
 

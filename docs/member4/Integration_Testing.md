@@ -1,13 +1,24 @@
 # Member 4 — Integration Testing
 
-## 1. Architecture & Strategy
+## 1. Architecture & Testing Strategy
 
-```mermaid
-flowchart LR
-    UI["web/login.html & web/dashboard.html<br/>(shared BankStore + style.css)"] -->|localStorage sync| Admin["web/admin.html<br/>(Member 5)"]
-    Controller["ClientController<br/>(daily $1,000.00 limit via Clock + BigDecimal)"] --> Service["AccountService<br/>(account lookup & null guards)"]
-    Service --> Account["Account<br/>(state matrix & atomic transfer)"]
-```
+### Real Wiring vs. Mockito Isolation
+
+![Integration Testing Strategy](diagrams/integration_test_layers.svg)
+
+[Editable DOT](diagrams/integration_test_layers.dot) · [High-res PNG](diagrams/integration_test_layers.png)
+
+### Transfer Integration Sequence Diagram
+
+![Transfer Integration Sequence Diagram](diagrams/transfer_sequence_diagram.svg)
+
+[High-res PNG](diagrams/transfer_sequence_diagram.png)
+
+### Shared Web Architecture & Cross-Tab Sync
+
+![Shared Web Architecture](diagrams/shared_web_architecture.svg)
+
+[Editable DOT](diagrams/shared_web_architecture.dot) · [High-res PNG](diagrams/shared_web_architecture.png)
 
 - **Real integration (`IT01`–`IT11`):** Wires real `ClientController`, `AccountService`, and `Account` instances with a deterministic `MutableClock` to verify multi-layer behavior, exact response messages, state propagation, and next-day limit resets.
 - **Mockito isolation (`IT12`–`IT14`):** Mocks `AccountService` to verify exact delegation calls and null-argument constructor guards without side effects.

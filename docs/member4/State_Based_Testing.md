@@ -1,6 +1,16 @@
 # Member 4 — Section D: State-Based Testing
 
-## 1. State Transition Matrix (Guidelines §3)
+## 1. Account Lifecycle State Diagram (Guidelines §3)
+
+![Account Lifecycle State Diagram](diagrams/account_state_diagram.svg)
+
+[Editable DOT](diagrams/account_state_diagram.dot) · [High-res PNG](diagrams/account_state_diagram.png)
+
+## 2. State Transition Matrix & Test Traceability
+
+![State Transition Matrix](diagrams/state_transition_matrix.svg)
+
+[High-res PNG](diagrams/state_transition_matrix.png)
 
 Rows represent the current account state; columns represent trigger events. Every unmarked/illegal cell returns `false` from `Account.canTransition(trigger)` and leaves the state unchanged.
 
