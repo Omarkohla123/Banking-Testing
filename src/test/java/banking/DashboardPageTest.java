@@ -4,9 +4,11 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.support.ui.Select;
 
 import java.io.File;
@@ -15,11 +17,15 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class DashboardPageTest {
     private WebDriver driver;
+    private String dashboardUrl;
 
     @BeforeEach
     void open() {
-        driver = new ChromeDriver();
-        driver.get(new File("web/dashboard.html").toURI().toString());
+        ChromeOptions options = new ChromeOptions();
+        options.addArguments("--headless=new", "--disable-gpu");
+        driver = new ChromeDriver(options);
+        dashboardUrl = new File("web/dashboard.html").toURI().toString();
+        driver.get(dashboardUrl);
     }
 
     @AfterEach
@@ -62,12 +68,23 @@ class DashboardPageTest {
         assertFalse(driver.findElement(By.id("transferBtn")).isEnabled());
     }
 
+    @Test void unverifiedStatusIsDistinctAndAllButtonsDisabled() {
+        selectAccount("ACC-1004");
+        WebElement status = driver.findElement(By.id("statusLabel"));
+        assertEquals("Unverified", status.getText());
+        assertNotEquals("rgba(255, 0, 0, 1)", status.getCssValue("background-color"));
+        assertFalse(driver.findElement(By.id("depositBtn")).isEnabled());
+        assertFalse(driver.findElement(By.id("withdrawBtn")).isEnabled());
+        assertFalse(driver.findElement(By.id("transferBtn")).isEnabled());
+    }
+
     // ---------- Input Validation ----------
     @Test void negativeAmountShowsErrorAndBlocksDeposit() {
         selectAccount("ACC-1001");
         driver.findElement(By.id("amount")).sendKeys("-50");
         driver.findElement(By.id("depositBtn")).click();
         assertEquals("Amount must be greater than zero.", driver.findElement(By.id("errorMsg")).getText());
+        assertEquals("", driver.findElement(By.id("notification")).getText());
         assertEquals("$1000.00", driver.findElement(By.id("balance")).getText());
     }
 
@@ -87,7 +104,15 @@ class DashboardPageTest {
         assertEquals("$1000.00", driver.findElement(By.id("balance")).getText());
     }
 
-    // ---------- Balance Refresh & Notifications ----------
+    @Test void moreThanTwoDecimalPlacesIsRejected() {
+        selectAccount("ACC-1001");
+        driver.findElement(By.id("amount")).sendKeys("0.001");
+        driver.findElement(By.id("depositBtn")).click();
+        assertEquals("Amount cannot have more than 2 decimal places.", driver.findElement(By.id("errorMsg")).getText());
+        assertEquals("$1000.00", driver.findElement(By.id("balance")).getText());
+    }
+
+    // ---------- Balance Refresh, Statement & Notifications ----------
     @Test void validDepositUpdatesBalanceAndShowsNotification() {
         selectAccount("ACC-1001");
         driver.findElement(By.id("amount")).sendKeys("200");
@@ -110,6 +135,57 @@ class DashboardPageTest {
         driver.findElement(By.id("targetAccount")).sendKeys("ACC-2001");
         driver.findElement(By.id("transferBtn")).click();
         assertEquals("$900.00", driver.findElement(By.id("balance")).getText());
+        assertEquals("$900.00", driver.findElement(By.id("remainingLimit")).getText());
         assertTrue(driver.findElement(By.id("notification")).getText().contains("Transfer successful"));
+    }
+
+    @Test void transferEnforcesDailyLimitAndShowsExactSpecMessage() {
+        selectAccount("ACC-1001");
+        driver.findElement(By.id("amount")).sendKeys("600");
+        driver.findElement(By.id("targetAccount")).sendKeys("ACC-2001");
+        driver.findElement(By.id("transferBtn")).click();
+        assertEquals("$400.00", driver.findElement(By.id("balance")).getText());
+        assertEquals("$400.00", driver.findElement(By.id("remainingLimit")).getText());
+
+        // Deposit funds back so balance isn't the blocking reason; only daily limit blocks
+        driver.findElement(By.id("amount")).clear();
+        driver.findElement(By.id("amount")).sendKeys("1000");
+        driver.findElement(By.id("depositBtn")).click();
+
+        driver.findElement(By.id("amount")).clear();
+        driver.findElement(By.id("amount")).sendKeys("400.01");
+        driver.findElement(By.id("transferBtn")).click();
+        assertEquals(
+                "Transfer failed: Check status, balance, or transfer limit ($1,000.00)",
+                driver.findElement(By.id("errorMsg")).getText()
+        );
+    }
+
+    @Test void invalidQueryAccountDoesNotPoisonActiveAccount() {
+        driver.get(dashboardUrl + "?account=ACC-9999");
+        assertEquals("ACC-1001", driver.findElement(By.id("accountNumber")).getText());
+        driver.findElement(By.id("amount")).sendKeys("50");
+        driver.findElement(By.id("depositBtn")).click();
+        assertEquals("$1050.00", driver.findElement(By.id("balance")).getText());
+    }
+
+    @Test void viewStatementShowsRecentTransactions() {
+        selectAccount("ACC-1001");
+        driver.findElement(By.id("amount")).sendKeys("125");
+        driver.findElement(By.id("depositBtn")).click();
+        driver.findElement(By.id("viewStatementBtn")).click();
+        String tableText = driver.findElement(By.id("statementBody")).getText();
+        assertTrue(tableText.contains("Deposit"));
+        assertTrue(tableText.contains("$125.00"));
+        assertTrue(tableText.contains("$1125.00"));
+    }
+
+    @Test void stateTransitionViaBankStoreLocksDashboardImmediately() {
+        selectAccount("ACC-1001");
+        JavascriptExecutor js = (JavascriptExecutor) driver;
+        js.executeScript("BankStore.transitionStatus('ACC-1001', 'Violation'); render();");
+        assertEquals("Suspended", driver.findElement(By.id("statusLabel")).getText());
+        assertFalse(driver.findElement(By.id("withdrawBtn")).isEnabled());
+        assertFalse(driver.findElement(By.id("transferBtn")).isEnabled());
     }
 }

@@ -8,6 +8,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.support.ui.Select;
 
 import java.io.File;
@@ -19,7 +20,9 @@ class LoginPageTest {
 
     @BeforeEach
     void open() {
-        driver = new ChromeDriver();
+        ChromeOptions options = new ChromeOptions();
+        options.addArguments("--headless=new", "--disable-gpu");
+        driver = new ChromeDriver(options);
         driver.get(new File("web/login.html").toURI().toString());
     }
 
@@ -40,6 +43,7 @@ class LoginPageTest {
     @ParameterizedTest
     @CsvSource({
             "'', abcd, client, Client ID cannot be blank.",
+            "'   ', abcd, client, Client ID cannot be blank.",
             "ACC-123, abcd, client, Invalid format. Expected format: ACC-XXXX.",
             "ACC-12345, abcd, client, Invalid format. Expected format: ACC-XXXX.",
             "acc-1001, abcd, client, Invalid format. Expected format: ACC-XXXX.",
@@ -63,9 +67,10 @@ class LoginPageTest {
         assertTrue(driver.getCurrentUrl().endsWith("dashboard.html"));
     }
 
-    @Test void clientRoutesToDashboard() {
-        fill("ACC-1001", "ab12", "client");
+    @Test void clientRoutesToDashboardAndSelectsLoggedInAccount() {
+        fill("ACC-1002", "Pass99", "client");
         assertTrue(driver.getCurrentUrl().endsWith("dashboard.html"));
+        assertEquals("ACC-1002", driver.findElement(By.id("accountNumber")).getText());
     }
 
     @Test void adminRoutesToAdminPage() {

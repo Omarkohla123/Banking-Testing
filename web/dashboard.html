@@ -4,154 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Client Dashboard</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f6f9;
-            margin: 0;
-            padding: 32px 16px;
-            color: #1f2937;
-        }
-        .container {
-            max-width: 680px;
-            margin: 0 auto;
-        }
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-        }
-        .header h1 {
-            font-size: 24px;
-            margin: 0;
-        }
-        .header a {
-            font-size: 14px;
-            color: #2563eb;
-            text-decoration: none;
-        }
-        .card {
-            background: #ffffff;
-            border-radius: 10px;
-            padding: 20px 24px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-            margin-bottom: 20px;
-        }
-        .card h2 {
-            font-size: 18px;
-            margin: 0 0 14px 0;
-        }
-        .summary-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 12px 20px;
-        }
-        .summary-item .label {
-            font-size: 12px;
-            color: #6b7280;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-        }
-        .summary-item .value {
-            font-size: 18px;
-            font-weight: bold;
-            margin-top: 4px;
-        }
-        #statusLabel {
-            display: inline-block;
-            padding: 4px 12px;
-            border-radius: 999px;
-            color: #ffffff;
-            font-size: 14px;
-            font-weight: bold;
-        }
-        .status-verified {
-            background-color: green;
-        }
-        .status-suspended {
-            background-color: orange;
-        }
-        .status-closed {
-            background-color: red;
-        }
-        .switcher {
-            margin-top: 14px;
-            padding-top: 12px;
-            border-top: 1px solid #e5e7eb;
-            font-size: 13px;
-            color: #4b5563;
-        }
-        .switcher select {
-            margin-left: 8px;
-            padding: 4px 8px;
-        }
-        label {
-            display: block;
-            margin-top: 12px;
-            font-weight: bold;
-            font-size: 14px;
-        }
-        input[type="text"] {
-            width: 100%;
-            padding: 9px 10px;
-            margin-top: 4px;
-            border: 1px solid #d1d5db;
-            border-radius: 6px;
-            box-sizing: border-box;
-            font-size: 14px;
-        }
-        .actions {
-            display: flex;
-            gap: 10px;
-            margin-top: 16px;
-            flex-wrap: wrap;
-        }
-        button {
-            flex: 1;
-            min-width: 120px;
-            padding: 10px 14px;
-            border: none;
-            border-radius: 6px;
-            font-size: 14px;
-            font-weight: bold;
-            cursor: pointer;
-            color: #ffffff;
-        }
-        #depositBtn { background: #15803d; }
-        #withdrawBtn { background: #b45309; }
-        #transferBtn { background: #1d4ed8; }
-        button:disabled {
-            background: #9ca3af !important;
-            cursor: not-allowed;
-            opacity: 0.7;
-        }
-        #errorMsg {
-            color: #c00;
-            margin-top: 12px;
-            min-height: 20px;
-            font-size: 14px;
-        }
-        #notification {
-            margin-top: 12px;
-            padding: 10px 14px;
-            border-radius: 6px;
-            font-size: 14px;
-            display: none;
-        }
-        #notification.success {
-            display: block;
-            background: #dcfce7;
-            color: #166534;
-            border: 1px solid #86efac;
-        }
-        #notification.error {
-            display: block;
-            background: #fee2e2;
-            color: #991b1b;
-            border: 1px solid #fca5a5;
-        }
-    </style>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="container">
@@ -181,6 +34,10 @@
                 <div class="value"><span id="statusLabel">-</span></div>
             </div>
         </div>
+        <div class="daily-meta">
+            Remaining daily transfer limit:
+            <strong id="remainingLimit">$1000.00</strong>
+        </div>
         <div class="switcher">
             <label for="accountSelect" style="display:inline;font-weight:normal;">Active Account:</label>
             <select id="accountSelect"></select>
@@ -197,66 +54,34 @@
         <input id="targetAccount" type="text" placeholder="e.g. ACC-2001">
 
         <div class="actions">
-            <button id="depositBtn" type="button">Deposit</button>
-            <button id="withdrawBtn" type="button">Withdraw</button>
-            <button id="transferBtn" type="button">Transfer</button>
+            <button id="depositBtn" type="button" class="btn-deposit">Deposit</button>
+            <button id="withdrawBtn" type="button" class="btn-withdraw">Withdraw</button>
+            <button id="transferBtn" type="button" class="btn-transfer">Transfer</button>
+            <button id="viewStatementBtn" type="button" class="btn-secondary">View Statement</button>
         </div>
 
         <div id="errorMsg" role="alert"></div>
         <div id="notification" role="status"></div>
+
+        <div id="statementPanel">
+            <h3 style="margin:0 0 8px 0;font-size:15px;">Account Statement</h3>
+            <table>
+                <thead>
+                <tr>
+                    <th>Type</th>
+                    <th>Target</th>
+                    <th>Amount</th>
+                    <th>Balance After</th>
+                </tr>
+                </thead>
+                <tbody id="statementBody"></tbody>
+            </table>
+        </div>
     </div>
 </div>
 
+<script src="bank.js"></script>
 <script>
-    var STORAGE_KEY = 'banking_accounts';
-    var ACTIVE_KEY = 'active_account';
-    var TRANSFER_LIMIT = 1000.00;
-
-    var DEFAULT_ACCOUNTS = [
-        { accountNumber: 'ACC-1001', ownerName: 'Alice Johnson', balance: 1000.00, status: 'Verified' },
-        { accountNumber: 'ACC-1002', ownerName: 'Bob Smith', balance: 1000.00, status: 'Suspended' },
-        { accountNumber: 'ACC-1003', ownerName: 'Carol White', balance: 1000.00, status: 'Closed' },
-        { accountNumber: 'ACC-2001', ownerName: 'David Lee', balance: 500.00, status: 'Verified' }
-    ];
-
-    function loadAccounts() {
-        try {
-            var raw = localStorage.getItem(STORAGE_KEY);
-            if (raw) {
-                var parsed = JSON.parse(raw);
-                if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-            }
-        } catch (e) {}
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_ACCOUNTS));
-        return JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
-    }
-
-    function saveAccounts(accounts) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(accounts));
-    }
-
-    function getActiveAccountNumber(accounts) {
-        var params = new URLSearchParams(window.location.search);
-        var fromQuery = params.get('account');
-        if (fromQuery) {
-            localStorage.setItem(ACTIVE_KEY, fromQuery);
-            return fromQuery;
-        }
-        var stored = localStorage.getItem(ACTIVE_KEY);
-        if (stored && accounts.some(function (a) { return a.accountNumber === stored; })) {
-            return stored;
-        }
-        return accounts[0].accountNumber;
-    }
-
-    function findAccount(accounts, accNum) {
-        return accounts.find(function (a) { return a.accountNumber === accNum; });
-    }
-
-    function formatCurrency(val) {
-        return '$' + Number(val).toFixed(2);
-    }
-
     function clearMessages() {
         document.getElementById('errorMsg').textContent = '';
         var notif = document.getElementById('notification');
@@ -267,8 +92,8 @@
     function showError(msg) {
         document.getElementById('errorMsg').textContent = msg;
         var notif = document.getElementById('notification');
-        notif.className = 'error';
-        notif.textContent = msg;
+        notif.className = '';
+        notif.textContent = '';
     }
 
     function showSuccess(msg) {
@@ -309,8 +134,8 @@
             depositBtn.disabled = false;
             withdrawBtn.disabled = true;
             transferBtn.disabled = true;
-        } else if (status === 'Closed') {
-            badge.classList.add('status-closed');
+        } else if (status === 'Unverified') {
+            badge.classList.add('status-unverified');
             depositBtn.disabled = true;
             withdrawBtn.disabled = true;
             transferBtn.disabled = true;
@@ -322,126 +147,116 @@
         }
     }
 
+    function renderStatement(accountNumber) {
+        var body = document.getElementById('statementBody');
+        var items = BankStore.getStatement(accountNumber);
+        body.innerHTML = '';
+        if (items.length === 0) {
+            var emptyRow = document.createElement('tr');
+            var cell = document.createElement('td');
+            cell.colSpan = 4;
+            cell.className = 'muted';
+            cell.textContent = 'No transactions recorded for this account yet.';
+            emptyRow.appendChild(cell);
+            body.appendChild(emptyRow);
+            return;
+        }
+        items.forEach(function (tx) {
+            var tr = document.createElement('tr');
+            var typeCell = document.createElement('td');
+            typeCell.textContent = tx.type;
+            var targetCell = document.createElement('td');
+            targetCell.textContent = tx.targetAccount || '-';
+            var amtCell = document.createElement('td');
+            amtCell.textContent = BankStore.formatCurrency(tx.amount);
+            var balCell = document.createElement('td');
+            balCell.textContent = BankStore.formatCurrency(tx.balanceAfter);
+            tr.appendChild(typeCell);
+            tr.appendChild(targetCell);
+            tr.appendChild(amtCell);
+            tr.appendChild(balCell);
+            body.appendChild(tr);
+        });
+    }
+
     function render() {
-        var accounts = loadAccounts();
-        var activeNum = getActiveAccountNumber(accounts);
-        var acc = findAccount(accounts, activeNum) || accounts[0];
+        var accounts = BankStore.loadAccounts();
+        var activeNum = BankStore.getActiveAccountNumber(accounts);
+        var acc = BankStore.findAccount(accounts, activeNum) || accounts[0];
 
         document.getElementById('clientName').textContent = acc.ownerName;
         document.getElementById('accountNumber').textContent = acc.accountNumber;
-        document.getElementById('balance').textContent = formatCurrency(acc.balance);
+        document.getElementById('balance').textContent = BankStore.formatCurrency(acc.balance);
+        document.getElementById('remainingLimit').textContent =
+            BankStore.formatCurrency(BankStore.getRemainingDailyTransferLimit(acc.accountNumber));
         applyStatusUI(acc.status);
         renderAccountSelect(accounts, acc.accountNumber);
+
+        if (document.getElementById('statementPanel').classList.contains('open')) {
+            renderStatement(acc.accountNumber);
+        }
     }
 
-    function parseAmount() {
-        var raw = document.getElementById('amount').value.trim();
-        if (raw === '' || !/^-?\d+(\.\d+)?$/.test(raw)) {
-            showError('Invalid amount. Please enter a valid positive number.');
-            return null;
-        }
-        var value = Number(raw);
-        if (isNaN(value) || value <= 0) {
-            showError('Amount must be greater than zero.');
-            return null;
-        }
-        return value;
+    function activeAccount() {
+        var accounts = BankStore.loadAccounts();
+        return BankStore.getActiveAccountNumber(accounts);
     }
 
     document.getElementById('accountSelect').addEventListener('change', function () {
-        localStorage.setItem(ACTIVE_KEY, this.value);
+        BankStore.setActiveAccount(this.value);
         clearMessages();
         render();
     });
 
     document.getElementById('depositBtn').addEventListener('click', function () {
         clearMessages();
-        var accounts = loadAccounts();
-        var acc = findAccount(accounts, getActiveAccountNumber(accounts));
-        if (!acc || acc.status === 'Closed') {
-            showError('Deposit is not allowed on a Closed account.');
-            return;
-        }
-        var amount = parseAmount();
-        if (amount === null) return;
-
-        acc.balance = Math.round((acc.balance + amount) * 100) / 100;
-        saveAccounts(accounts);
+        var result = BankStore.deposit(activeAccount(), document.getElementById('amount').value);
         render();
-        showSuccess('Deposit successful. New balance: ' + formatCurrency(acc.balance));
+        if (result.ok) {
+            showSuccess(result.message);
+        } else {
+            showError(result.message);
+        }
     });
 
     document.getElementById('withdrawBtn').addEventListener('click', function () {
         clearMessages();
-        var accounts = loadAccounts();
-        var acc = findAccount(accounts, getActiveAccountNumber(accounts));
-        if (!acc || acc.status === 'Closed' || acc.status === 'Suspended') {
-            showError('Withdrawal is not allowed on a ' + (acc ? acc.status : 'unknown') + ' account.');
-            return;
-        }
-        var amount = parseAmount();
-        if (amount === null) return;
-        if (amount > acc.balance) {
-            showError('Insufficient balance for withdrawal.');
-            return;
-        }
-
-        acc.balance = Math.round((acc.balance - amount) * 100) / 100;
-        saveAccounts(accounts);
+        var result = BankStore.withdraw(activeAccount(), document.getElementById('amount').value);
         render();
-        showSuccess('Withdrawal successful. New balance: ' + formatCurrency(acc.balance));
+        if (result.ok) {
+            showSuccess(result.message);
+        } else {
+            showError(result.message);
+        }
     });
 
     document.getElementById('transferBtn').addEventListener('click', function () {
         clearMessages();
-        var accounts = loadAccounts();
-        var acc = findAccount(accounts, getActiveAccountNumber(accounts));
-        if (!acc || acc.status === 'Closed' || acc.status === 'Suspended') {
-            showError('Transfer is not allowed on a ' + (acc ? acc.status : 'unknown') + ' account.');
-            return;
-        }
-        var amount = parseAmount();
-        if (amount === null) return;
-
-        var targetNum = document.getElementById('targetAccount').value.trim();
-        if (targetNum === '') {
-            showError('Target account number is required for transfer.');
-            return;
-        }
-        if (targetNum === acc.accountNumber) {
-            showError('Cannot transfer to the same account.');
-            return;
-        }
-        var target = findAccount(accounts, targetNum);
-        if (!target) {
-            showError('Target account not found.');
-            return;
-        }
-        if (target.status === 'Closed') {
-            showError('Cannot transfer to a Closed account.');
-            return;
-        }
-        if (amount > TRANSFER_LIMIT) {
-            showError('Transfer exceeds the limit ($1,000.00).');
-            return;
-        }
-        if (amount > acc.balance) {
-            showError('Insufficient balance for transfer.');
-            return;
-        }
-
-        acc.balance = Math.round((acc.balance - amount) * 100) / 100;
-        target.balance = Math.round((target.balance + amount) * 100) / 100;
-        saveAccounts(accounts);
+        var result = BankStore.transfer(
+            activeAccount(),
+            document.getElementById('targetAccount').value,
+            document.getElementById('amount').value
+        );
         render();
-        showSuccess('Transfer successful to ' + targetNum + '. New balance: ' + formatCurrency(acc.balance));
+        if (result.ok) {
+            showSuccess(result.message);
+        } else {
+            showError(result.message);
+        }
     });
 
-    // React immediately if admin.html updates localStorage in another tab
-    window.addEventListener('storage', function (e) {
-        if (e.key === STORAGE_KEY) {
-            render();
+    document.getElementById('viewStatementBtn').addEventListener('click', function () {
+        var panel = document.getElementById('statementPanel');
+        var isOpen = panel.classList.toggle('open');
+        this.textContent = isOpen ? 'Hide Statement' : 'View Statement';
+        if (isOpen) {
+            renderStatement(activeAccount());
         }
+    });
+
+    // React immediately if admin.html (or another tab) updates localStorage
+    BankStore.onStoreChange(function () {
+        render();
     });
 
     render();

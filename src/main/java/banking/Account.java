@@ -2,11 +2,17 @@ package banking;
 
 /**
  * Represents a Bank Account with balance, status, and transaction capabilities.
+ * Production lifecycle changes must go through {@link #updateStatus(String)}.
  */
 public class Account {
-    private String accountNumber;
+    public static final String STATUS_UNVERIFIED = "Unverified";
+    public static final String STATUS_VERIFIED = "Verified";
+    public static final String STATUS_SUSPENDED = "Suspended";
+    public static final String STATUS_CLOSED = "Closed";
+
+    private final String accountNumber;
     private double balance;
-    private String status; // "Verified", "Suspended", "Closed"
+    private String status; // "Unverified", "Verified", "Suspended", "Closed"
 
     public Account(String accountNumber, double initialBalance, String initialStatus) {
         this.accountNumber = accountNumber;
@@ -14,8 +20,22 @@ public class Account {
         this.status = initialStatus;
     }
 
+    /**
+     * Registers a new account in the initial {@code Unverified} state.
+     */
+    public static Account register(String accountNumber, double initialBalance) {
+        return new Account(accountNumber, initialBalance, STATUS_UNVERIFIED);
+    }
+
+    private boolean isValidPositiveAmount(double amount) {
+        return Double.isFinite(amount) && amount > 0;
+    }
+
     public boolean deposit(double amount) {
-        if (status.equals("Closed") || amount <= 0) {
+        if (status == null
+                || STATUS_CLOSED.equals(status)
+                || STATUS_UNVERIFIED.equals(status)
+                || !isValidPositiveAmount(amount)) {
             return false;
         }
         balance += amount;
@@ -23,7 +43,11 @@ public class Account {
     }
 
     public boolean withdraw(double amount) {
-        if (status.equals("Closed") || status.equals("Suspended") || amount <= 0) {
+        if (status == null
+                || STATUS_CLOSED.equals(status)
+                || STATUS_SUSPENDED.equals(status)
+                || STATUS_UNVERIFIED.equals(status)
+                || !isValidPositiveAmount(amount)) {
             return false;
         }
         if (amount > balance) {
@@ -34,38 +58,81 @@ public class Account {
     }
 
     public boolean transfer(Account targetAccount, double amount, double transferLimit) {
-        if (status.equals("Closed") || status.equals("Suspended")) {
+        if (status == null
+                || STATUS_CLOSED.equals(status)
+                || STATUS_SUSPENDED.equals(status)
+                || STATUS_UNVERIFIED.equals(status)) {
             return false;
         }
-        if (amount <= 0 || amount > transferLimit || amount > balance) {
+        if (!isValidPositiveAmount(amount)
+                || !Double.isFinite(transferLimit)
+                || amount > transferLimit
+                || amount > balance) {
             return false;
         }
-        if (targetAccount == null || targetAccount.getStatus().equals("Closed")) {
+        if (targetAccount == null || targetAccount == this) {
+            return false;
+        }
+        String targetStatus = targetAccount.getStatus();
+        if (targetStatus == null
+                || STATUS_CLOSED.equals(targetStatus)
+                || STATUS_UNVERIFIED.equals(targetStatus)) {
             return false;
         }
 
+        if (!targetAccount.deposit(amount)) {
+            return false;
+        }
         this.balance -= amount;
-        targetAccount.deposit(amount);
         return true;
     }
 
-    public void updateStatus(String trigger) {
+    /**
+     * Resolves the next lifecycle state for {@code trigger}, or {@code null} if illegal.
+     * Supports the Guidelines §3 matrix triggers ({@code AdminVerify}, {@code AdminReject},
+     * {@code Violation}, {@code AdminClose}, {@code Appeal}) and legacy aliases
+     * ({@code Verify}, {@code AdminAction}) while keeping {@code Closed} strictly terminal.
+     */
+    private String resolveTargetStatus(String trigger) {
+        if (status == null || trigger == null || STATUS_CLOSED.equals(status)) {
+            return null;
+        }
         switch (trigger) {
+            case "AdminVerify":
             case "Verify":
-                if (this.status.equals("Unverified")) this.status = "Verified";
-                break;
+                return STATUS_UNVERIFIED.equals(status) ? STATUS_VERIFIED : null;
+            case "AdminReject":
+                return STATUS_UNVERIFIED.equals(status) ? STATUS_CLOSED : null;
             case "Violation":
-                if (this.status.equals("Verified")) this.status = "Suspended";
-                break;
+                return STATUS_VERIFIED.equals(status) ? STATUS_SUSPENDED : null;
+            case "AdminClose":
+                return (STATUS_VERIFIED.equals(status) || STATUS_SUSPENDED.equals(status))
+                        ? STATUS_CLOSED
+                        : null;
             case "AdminAction":
-                this.status = "Closed";
-                break;
+                return (STATUS_UNVERIFIED.equals(status)
+                        || STATUS_VERIFIED.equals(status)
+                        || STATUS_SUSPENDED.equals(status))
+                        ? STATUS_CLOSED
+                        : null;
             case "Appeal":
-                if (this.status.equals("Suspended")) this.status = "Verified";
-                break;
+                return STATUS_SUSPENDED.equals(status) ? STATUS_VERIFIED : null;
             default:
-                // No change for invalid triggers
-                break;
+                return null;
+        }
+    }
+
+    /**
+     * Returns whether {@code trigger} is a legal transition from the current state.
+     */
+    public boolean canTransition(String trigger) {
+        return resolveTargetStatus(trigger) != null;
+    }
+
+    public void updateStatus(String trigger) {
+        String target = resolveTargetStatus(trigger);
+        if (target != null) {
+            this.status = target;
         }
     }
 
@@ -77,6 +144,10 @@ public class Account {
         return status;
     }
 
+    /**
+     * Direct setter retained for test fixtures. Production code should use
+     * {@link #updateStatus(String)} to enforce the state transition matrix.
+     */
     public void setStatus(String status) {
         this.status = status;
     }

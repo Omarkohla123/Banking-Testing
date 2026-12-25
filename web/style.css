@@ -1,0 +1,324 @@
+/* Shared Design System for Banking System Testing Project (Member 4)
+ * Used by web/login.html, web/dashboard.html, and ready for web/admin.html.
+ */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f4f6f9;
+    color: #1f2937;
+    margin: 0;
+    padding: 32px 16px;
+    line-height: 1.45;
+}
+
+.container {
+    max-width: 720px;
+    margin: 0 auto;
+}
+
+.container-narrow {
+    max-width: 380px;
+    margin: 48px auto;
+}
+
+.container-wide {
+    max-width: 980px;
+    margin: 0 auto;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.header h1,
+.header h2 {
+    margin: 0;
+    font-size: 24px;
+}
+
+.header a {
+    font-size: 14px;
+    color: #2563eb;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.header a:hover {
+    text-decoration: underline;
+}
+
+.card {
+    background: #ffffff;
+    border-radius: 10px;
+    padding: 20px 24px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    margin-bottom: 20px;
+}
+
+.card h2 {
+    font-size: 18px;
+    margin: 0 0 14px 0;
+}
+
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px 20px;
+}
+
+.summary-item .label {
+    font-size: 12px;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.summary-item .value {
+    font-size: 18px;
+    font-weight: bold;
+    margin-top: 4px;
+}
+
+/* Status Badges */
+#statusLabel,
+.status-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.status-verified {
+    background-color: green;
+}
+
+.status-suspended {
+    background-color: orange;
+}
+
+.status-closed {
+    background-color: red;
+}
+
+.status-unverified {
+    background-color: #64748b;
+}
+
+.switcher {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid #e5e7eb;
+    font-size: 13px;
+    color: #4b5563;
+}
+
+.switcher select {
+    margin-left: 8px;
+    padding: 5px 8px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+}
+
+.daily-meta {
+    margin-top: 10px;
+    font-size: 13px;
+    color: #4b5563;
+}
+
+/* Forms */
+label {
+    display: block;
+    margin-top: 12px;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+input[type="text"],
+input[type="password"],
+input[type="number"],
+select {
+    width: 100%;
+    padding: 9px 10px;
+    margin-top: 4px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 14px;
+    background: #ffffff;
+}
+
+.switcher select {
+    width: auto;
+    margin-top: 0;
+}
+
+/* Buttons */
+.actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+}
+
+button {
+    flex: 1;
+    min-width: 120px;
+    padding: 10px 14px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    color: #ffffff;
+    background: #2563eb;
+    transition: opacity 0.15s ease;
+}
+
+button:hover:not(:disabled) {
+    opacity: 0.92;
+}
+
+.btn-primary,
+#loginBtn {
+    width: 100%;
+    margin-top: 16px;
+    background: #2563eb;
+}
+
+.btn-deposit,
+#depositBtn {
+    background: #15803d;
+}
+
+.btn-withdraw,
+#withdrawBtn {
+    background: #b45309;
+}
+
+.btn-transfer,
+#transferBtn {
+    background: #1d4ed8;
+}
+
+.btn-secondary,
+#viewStatementBtn {
+    background: #475569;
+}
+
+.btn-danger {
+    background: #b91c1c;
+}
+
+button:disabled {
+    background: #9ca3af !important;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+/* Messages & Notifications */
+#error,
+#errorMsg,
+.error-msg {
+    color: #b91c1c;
+    margin-top: 12px;
+    min-height: 20px;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+#notification,
+.notification {
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: 14px;
+    display: none;
+}
+
+#notification.success,
+.notification.success {
+    display: block;
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+}
+
+#notification.error,
+.notification.error {
+    display: block;
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fca5a5;
+}
+
+/* Tables & Statement / Audit Log */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    font-size: 14px;
+}
+
+th,
+td {
+    text-align: left;
+    padding: 9px 10px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+th {
+    background: #f8fafc;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #475569;
+}
+
+.audit-log {
+    max-height: 220px;
+    overflow-y: auto;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    padding: 10px;
+    background: #f8fafc;
+    font-size: 13px;
+}
+
+.audit-log ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.audit-log li {
+    padding: 5px 0;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.audit-log li:last-child {
+    border-bottom: none;
+}
+
+#statementPanel {
+    display: none;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid #e5e7eb;
+}
+
+#statementPanel.open {
+    display: block;
+}
+
+.muted {
+    color: #6b7280;
+    font-size: 13px;
+}
