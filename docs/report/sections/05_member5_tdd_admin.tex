@@ -3,58 +3,99 @@
 
 \subsection{Test Plan \& Specification (Guidelines \S 7)}
 
+\subsubsection{Purpose}
+
 A new feature, \textbf{Client Credit Score Check}, was added before a transaction is allowed.
+The feature was built using Test-Driven Development: the tests were written first and watched failing, a stub that compiles but returns dummy values was added, then the real code was written until all tests passed, and the code was finally cleaned up and the tests run again.
+
+\subsubsection{Scope}
+
+\textbf{In scope:}
+\begin{itemize}
+  \item New class \texttt{CreditScoreService} with method \texttt{check(int creditScore, double amount, String accountStatus)} returning \texttt{boolean}
+  \item New test class \texttt{CreditScoreServiceTest} with test cases \texttt{TDD01} to \texttt{TDD11}
+  \item Exact exception message for an invalid credit score
+  \item Exact denial message for a high-value request with a low credit score
+\end{itemize}
+
+\textbf{Out of scope:}
+\begin{itemize}
+  \item No change to \texttt{Account}, \texttt{AccountService}, \texttt{ClientController}, or \texttt{TransactionProcessor}
+  \item No database or file storage
+  \item No GUI or HTML page for this feature
+  \item No real credit-score lookup --- the score is passed in as an input
+\end{itemize}
+
+\subsubsection{Inputs}
+
+\begin{table}[H]
+  \centering
+  \caption{Inputs of the Credit Score Check.}
+  \label{tab:tdd-inputs}
+  \begin{tabular}{@{} l l p{7cm} @{}}
+    \toprule
+    \textbf{Input} & \textbf{Type} & \textbf{Meaning} \\
+    \midrule
+    \texttt{creditScore} & \texttt{int} & The client's credit score. Valid range is 300 to 850. \\
+    \texttt{amount} & \texttt{double} & The transaction amount in dollars. \\
+    \texttt{accountStatus} & \texttt{String} & The account state: \texttt{Verified}, \texttt{Suspended}, or \texttt{Closed}. \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsubsection{Rules and Expected Behaviour}
+
 The feature is implemented in \texttt{src/main/java/banking/CreditScoreService.java} with one method:
 
 \begin{lstlisting}
 check(int creditScore, double amount, String accountStatus)
 \end{lstlisting}
 
-Three inputs are taken: the credit score (\texttt{int}), the amount in dollars (\texttt{double}), and the account status (\texttt{String}).
 \texttt{true} is returned when the transaction is allowed and \texttt{false} is returned when it is not allowed.
 
-The three checks are run in this order:
+The three checks are run in this order. The order matters: an early check can stop the method before a later check runs.
 
 \begin{enumerate}
-  \item \textbf{Account status first.} \texttt{false} is returned for a \texttt{Closed} or \texttt{Suspended} account.
-    The score is not checked for these accounts. Only a \texttt{Verified} account continues to the next checks.
-  \item \textbf{Score range second.} An \texttt{IllegalArgumentException} is thrown when the score is below 300 or above 850.
-    The exact message is: \texttt{Invalid credit score. Score must be between 300 and 850.} Scores 300 and 850 are valid boundary values.
-  \item \textbf{Amount threshold last (Verified only).} An amount of \$500.00 or less is always allowed.
-    An amount above \$500.00 is a high-value request and requires a score of 600 or more.
+  \item \textbf{Account state first.} \texttt{false} is returned if the account is \texttt{Closed} or \texttt{Suspended}, even with the best valid score. Only a \texttt{Verified} account continues to the next checks.
+  \item \textbf{Score range second.} An \texttt{IllegalArgumentException} is thrown if \texttt{creditScore} is less than 300 or greater than 850. The exact message is: \texttt{Invalid credit score. Score must be between 300 and 850.} Scores 300 and 850 are valid boundary values.
+  \item \textbf{Amount threshold last (Verified only).} If \texttt{amount} $\leq$ 500.00, the request is not high-value and \texttt{true} is returned. If \texttt{amount} $>$ 500.00, the request is high-value: the score must be $\geq$ 600. Score $\geq$ 600 returns \texttt{true}; score $<$ 600 (but still in the valid range 300--850) returns \texttt{false} with the denial message.
 \end{enumerate}
 
 \texttt{amount} is typed \texttt{double} because money has cents. The boundary is between 500.00 and 500.01, which cannot be held by an \texttt{int}.
 
 \textbf{Denial message decision.} Only \texttt{true} or \texttt{false} is returned by \texttt{check(...)}, so the required denial text cannot be sent by that method alone:
 \textit{Transaction denied: Credit score below 600 threshold for high-value requests.}
-A second method, \texttt{denialMessage(...)}, was therefore added. That exact message is returned by it only for a \texttt{Verified} account with an amount above \$500.00 and a score below 600 (within the valid range 300--850). An empty text is returned by it in all other cases. The main method is kept simple in this way, and the exact message can still be checked by the tests.
+The method was therefore kept as a boolean-only method so the API stays simple, and a small helper in \texttt{CreditScoreService} was added:
 
-The full test plan is documented in \path{docs/tdd_test_plan.md}.
+\begin{lstlisting}[language=Java]
+public String denialMessage(int creditScore, double amount, String accountStatus)
+\end{lstlisting}
+
+The helper returns the exact denial message above when \texttt{check(...)} returns \texttt{false} for a \texttt{Verified} high-value request (\texttt{amount} $>$ 500.00 with \texttt{creditScore} $<$ 600). The helper returns an empty string (\texttt{""}) in all other cases. Tests can therefore check both facts: the boolean result and the exact message text.
 
 \subsection{TDD Test Cases (\texttt{TDD01}--\texttt{TDD11})}
 
-The test class \texttt{CreditScoreServiceTest} was written before the real code, with 11 test cases covering bad states, bad scores, boundary values, and high-value amounts. All tests were run and passed.
+The test class \texttt{CreditScoreServiceTest} was written before the real code, with 11 test cases covering bad states, bad scores, boundary values, and high-value amounts. All tests were run and passed. The table below uses the team format: ID, Input, Precondition, Expected result, Actual result.
 
 \begin{table}[H]
   \centering
   \caption{TDD test cases for Client Credit Score Check. All cases passed.}
   \label{tab:tdd-cases}
-  \begin{tabular}{@{} l l r r p{5.2cm} l @{}}
+  \begin{tabular}{@{} l p{3.0cm} p{2.2cm} p{4.8cm} l @{}}
     \toprule
-    \textbf{ID} & \textbf{Status} & \textbf{Score} & \textbf{Amount} & \textbf{Expected Result} & \textbf{Actual} \\
+    \textbf{ID} & \textbf{Input} & \textbf{Precondition} & \textbf{Expected Result} & \textbf{Actual} \\
     \midrule
-    TDD01 & Closed    & 750 & 100.00 & \texttt{false} (state check first) & \texttt{false} \\
-    TDD02 & Suspended & 850 & 100.00 & \texttt{false}, even with the best valid score & \texttt{false} \\
-    TDD03 & Verified  & 299 & 100.00 & \texttt{IllegalArgumentException} with exact message & \texttt{IllegalArgumentException} (passed) \\
-    TDD04 & Verified  & 851 & 100.00 & \texttt{IllegalArgumentException} with exact message & \texttt{IllegalArgumentException} (passed) \\
-    TDD05 & Verified  & 300 & 100.00 & \texttt{true} (lower boundary is valid) & \texttt{true} \\
-    TDD06 & Verified  & 850 & 100.00 & \texttt{true} (upper boundary is valid) & \texttt{true} \\
-    TDD07 & Verified  & 300 & 500.00 & \texttt{true} (500.00 is not high-value) & \texttt{true} \\
-    TDD08 & Verified  & 599 & 500.01 & \texttt{false} with denial message & \texttt{false} + message (passed) \\
-    TDD09 & Verified  & 600 & 500.01 & \texttt{true} (score $\geq$ 600) & \texttt{true} \\
-    TDD10 & Verified  & 599 & 500.00 & \texttt{true} (boundary: 500.00 is not high-value) & \texttt{true} \\
-    TDD11 & Closed    & 900 & 100.00 & \texttt{false} without exception (state check precedes range check) & \texttt{false} \\
+    TDD01 & \texttt{creditScore=750, amount=100.00} & \texttt{accountStatus=Closed} & \texttt{false} --- state check first & \texttt{false} \\
+    TDD02 & \texttt{creditScore=850, amount=100.00} & \texttt{accountStatus=Suspended} & \texttt{false}, even with the best valid score & \texttt{false} \\
+    TDD03 & \texttt{creditScore=299, amount=100.00} & \texttt{accountStatus=Verified} & \texttt{IllegalArgumentException} with message \texttt{Invalid credit score. Score must be between 300 and 850.} & \texttt{IllegalArgumentException} (passed) \\
+    TDD04 & \texttt{creditScore=851, amount=100.00} & \texttt{accountStatus=Verified} & \texttt{IllegalArgumentException} with message \texttt{Invalid credit score. Score must be between 300 and 850.} & \texttt{IllegalArgumentException} (passed) \\
+    TDD05 & \texttt{creditScore=300, amount=100.00} & \texttt{accountStatus=Verified} & \texttt{true} --- lower boundary is valid & \texttt{true} \\
+    TDD06 & \texttt{creditScore=850, amount=100.00} & \texttt{accountStatus=Verified} & \texttt{true} --- upper boundary is valid & \texttt{true} \\
+    TDD07 & \texttt{creditScore=300, amount=500.00} & \texttt{accountStatus=Verified} & \texttt{true} --- 500.00 is not high-value & \texttt{true} \\
+    TDD08 & \texttt{creditScore=599, amount=500.01} & \texttt{accountStatus=Verified} & \texttt{false}, with denial message & \texttt{false} + message (passed) \\
+    TDD09 & \texttt{creditScore=600, amount=500.01} & \texttt{accountStatus=Verified} & \texttt{true} --- score $\geq$ 600 & \texttt{true} \\
+    TDD10 & \texttt{creditScore=599, amount=500.00} & \texttt{accountStatus=Verified} & \texttt{true} --- boundary: 500.00 is not high-value & \texttt{true} \\
+    TDD11 & \texttt{creditScore=900, amount=100.00} & \texttt{accountStatus=Closed} & \texttt{false} without exception --- state check precedes range check & \texttt{false} \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -67,6 +108,30 @@ Exact messages verified by the tests:
 \end{itemize}
 
 \subsection{Red--Stub--Green--Refactor Cycle \& Narrative Summary}
+
+\subsubsection{What Was Built}
+
+A new feature was added that checks a client's credit score before a transaction was allowed. The tests were written first, then a stub was written, then the real code was written, then the code was cleaned up. All tests are passed.
+
+\texttt{CreditScoreService} was created in \texttt{src/main/java/banking/CreditScoreService.java} with one method:
+
+\begin{lstlisting}
+check(int creditScore, double amount, String accountStatus)
+\end{lstlisting}
+
+Three inputs are taken: the credit score, the amount in dollars, and the account status. \texttt{true} is returned when the transaction is allowed and \texttt{false} is returned when it is not allowed.
+
+The three checks are run in this order:
+
+\begin{enumerate}
+  \item \textbf{Account status first.} \texttt{false} is returned for a \texttt{Closed} or \texttt{Suspended} account. The score is not checked for these accounts.
+  \item \textbf{Score range second.} An error is thrown when the score is below 300 or above 850. The error message is \texttt{Invalid credit score. Score must be between 300 and 850.}
+  \item \textbf{Amount threshold last.} An amount of 500.00 or less is always allowed for a \texttt{Verified} account. An amount above 500.00 requires a score of 600 or more.
+\end{enumerate}
+
+\texttt{amount} was made a \texttt{double} because money has cents. The boundary is between 500.00 and 500.01. 500.01 cannot be held by an \texttt{int}.
+
+\subsubsection{How the Work Was Done}
 
 The work was done in four stages:
 
@@ -86,17 +151,21 @@ private static final int HIGH_VALUE_THRESHOLD = 600;
 private static final double HIGH_VALUE_AMOUNT = 500.00;
 \end{lstlisting}
 
-\textbf{Key design decisions.}
+\subsubsection{Decisions That Were Made}
 
 \begin{itemize}
-  \item \textbf{Denial message:} A helper method \texttt{denialMessage(...)} was added because a \texttt{boolean} result alone cannot carry the required message text.
-  \item \textbf{Order of checks:} The status check was placed before the score range check. This matters for \texttt{TDD11} (a \texttt{Closed} account with score 900): \texttt{false} with no error is the correct result, because the method is stopped by the state check first.
-  \item \textbf{Suspended handling:} \texttt{Suspended} was treated the same as \texttt{Closed} for this feature: \texttt{false} is returned immediately for both, even with a good score.
+  \item \textbf{Denial message.} Only \texttt{true} or \texttt{false} is returned by the method. The required message cannot be sent by the method alone: \textit{Transaction denied: Credit score below 600 threshold for high-value requests.} A second method, \texttt{denialMessage(...)}, was therefore added. That exact message is returned by it only for a \texttt{Verified} account with an amount above 500.00 and a score below 600. An empty text is returned by it in all other cases. The main method is kept simple in this way, and the exact message can still be checked by the tests.
+  \item \textbf{Order of checks.} The status check is placed before the score range check. This matters for a \texttt{Closed} account with an invalid score like 900. \texttt{false} with no error is the correct result, because the method is stopped by the state check first.
+  \item \textbf{What a suspended account can do.} \texttt{Suspended} was treated the same as \texttt{Closed} for this feature: \texttt{false} is returned immediately for both, even with a good score.
 \end{itemize}
 
-\textbf{Lessons learned.} Boundaries are where mistakes are most easily made. The difference between 500.00 and 500.01, and between 599 and 600, decides pass or fail. All of that would be missed if only the happy path was tested. The order of the checks matters as much as the checks themselves. Writing tests first made the requirements clearer, because the exact messages and edge cases were decided in the test plan before the code was written.
+\subsubsection{What Was Learned}
 
-The narrative summary is documented in \path{docs/tdd_summary.md}.
+Boundaries are where mistakes are most easily made. The difference between 500.00 and 500.01, and between 599 and 600, decides pass or fail. All of that would be missed if only the happy path was tested.
+
+The order of the checks matters as much as the checks themselves. If the score range had been checked first, the \texttt{Closed} with 900 case would have failed with a wrong error.
+
+The requirements were made clearer by writing tests first. The exact messages and edge cases were decided in the test plan before the code was written, so the final code was kept small and direct.
 
 \subsection{UI Testing: Admin Approval Page (\texttt{web/admin.html})}
 
@@ -119,4 +188,4 @@ Illegal buttons are disabled in the UI. For example, \texttt{Appeal} on a \textt
 
 \textbf{Test coverage (\texttt{AdminPageTest}).} The 9 Selenium tests cover: suspending a \texttt{Verified} account (status + log), closing a \texttt{Verified} account, appealing a \texttt{Suspended} account, verifying a \texttt{Suspended} account, blocking illegal transitions on \texttt{Closed}, on \texttt{Suspended}, and on \texttt{Verified}, saving \texttt{Suspend} to shared storage, and recording audit log entries.
 
-\textbf{Bug list.} No bugs were found on the Admin page. This was recorded in \path{docs/ui_bug_list.md} under the Admin Page section and handed to Member 3 for the merged UI bug list.
+\textbf{Bug list.} No bugs were found on the Admin page. This was recorded under the Admin Page section of the merged UI bug list and handed to Member 3.
