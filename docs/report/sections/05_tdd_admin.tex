@@ -1,7 +1,7 @@
 \section{Credit score testing and admin page}
 \label{sec:credit}
 \subsection{Credit decision and test design}
-The credit service checks state first. A Verified applicant must supply an integer score in $[300,850]$ and a finite positive amount. A request above 500 needs at least 600. A separate method gives the reason for threshold denial. The controller applies this rule to high-value withdrawals, transfers and loan requests. A loan decision establishes eligibility without crediting funds.
+The credit service checks account state before checking the score. For a Verified account, the score must be an integer from 300 to 850 and the amount must be finite and positive. Requests above 500 require a score of at least 600. A separate method returns the reason when a request fails this threshold. The controller applies the rule to high-value withdrawals, transfers and loan requests. Loan approval only confirms eligibility; it does not add money to the account.
 
 \begin{table}[H]\centering\small
 \caption{Credit checks in both phases. The final column gives the observed result.}
@@ -20,15 +20,15 @@ TDD10 & Verified & 599 & 500.00 & true & Pass & true \\
 TDD11 & Closed & 900 & 100.00 & false & Fail & false \\
 \bottomrule\end{tabular}
 \end{table}
-A range error means \texttt{IllegalArgumentException} with the message \emph{Invalid credit score. Score must be between 300 and 850.} The denial reads \emph{Transaction denied: Credit score below 600 threshold for high-value requests.} TDD11 distinguishes immediate state rejection from score-first validation.
+A range error is an \texttt{IllegalArgumentException} with the message \emph{Invalid credit score. Score must be between 300 and 850.} A threshold denial returns \emph{Transaction denied: Credit score below 600 threshold for high-value requests.} TDD11 checks that a Closed account is rejected before its out-of-range score is examined.
 
 \subsection{Red and green replay}
-The earliest shared revision containing the feature, \texttt{6a81d8f}, includes both code and tests. We reconstructed the permissive stub below from the development notes. This replay demonstrates the sensitivity of the suite. It cannot establish the original order of development.
+The earliest shared revision containing this feature, \texttt{6a81d8f}, already has both the implementation and its tests. We rebuilt the permissive stub below from the development notes and ran the tests against it. This shows which cases catch the missing rules, but it does not prove the order in which the original code and tests were written.
 \lstinputlisting[language=Java]{../tdd/Stub/CreditScoreService.java}
-\textbf{Red.} The stub accepted every request, so the five approval cases passed while six state, range and denial cases failed. \textbf{Green.} The implemented service passed all eleven in isolation. \textbf{Refactoring.} Named limits and early returns make priority explicit. Reusing the rule in the validator eliminates the old exception allowing a suspended request of 100. The script and output are in \texttt{docs/tdd}.
+\textbf{Red.} The stub accepted every request. Five approval cases passed, while six cases for state, score range and threshold denial failed. \textbf{Green.} The implemented service passed all eleven cases. \textbf{Refactoring.} Named limits and early returns make the check order easier to follow. The validator now uses the same rule, so it no longer accepts a suspended request of 100. The replay script and output are in \texttt{docs/tdd}.
 \clearpage
 \subsection{Admin operations}
-With ACC-9000 signed in, the UI derives enabled buttons from the same function used to change an account. It checks the latest stored state on each action. Each log entry records the time, event, account, old state, new state and whether the transition was allowed.
+When ACC-9000 is signed in, the admin page uses the transition rules to decide which buttons to enable. It checks the latest stored account state before each action. The audit log records the time, event, account, old and new states, and whether the transition was allowed.
 
 \begin{table}[H]\centering\small
 \caption{Admin regression cases in \texttt{AdminPageTest}.}

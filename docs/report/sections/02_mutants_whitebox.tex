@@ -4,8 +4,8 @@
 \subsection{Task 2: Manually Created Mutants (\texttt{M1}--\texttt{M7})}
 
 We made seven independent copies of \texttt{Account.java} from revision
-\texttt{612ee62}. Each copy changes one line and compiles separately with
-Java 17 as the target. The copies in \texttt{mutants/M1} through
+\texttt{612ee62}. Each copy changes one line and compiles separately, targeting
+Java 17. The copies in \texttt{mutants/M1} through
 \texttt{mutants/M7} stay outside the Maven source directories so the
 main build exercises only its selected production class. The first four graphs and all results through the specification findings refer to the original baseline.
 
@@ -52,22 +52,21 @@ main build exercises only its selected production class. The first four graphs a
   {\footnotesize\textcolor{muted}{Each result gives the Boolean return value followed by the final balance.}}
 \end{table}
 
-M1 shows why the tests check the return value even when the balance stays
-unchanged. M3 and M6 show why a successful return also needs a balance
-assertion. \texttt{AccountTest} detected all seven changes, as recorded in \texttt{docs/mutation\_results.md}.
+M1 leaves the balance unchanged, so a balance check alone would miss it. M3 and M6 return success but calculate the wrong balance, so those tests check both the return value and the resulting balance. \texttt{AccountTest} detected all seven mutants; the results are in \texttt{docs/mutation\_results.md}.
 
 \paragraph{Equivalent-mutant check.}
-Reversing the two deposit checks preserves the result for a non-null
-status. With a null status and a zero deposit, the original calls
+Swapping the two deposit checks has no effect when the status is not null.
+With a null status and a zero deposit, the original calls
 \texttt{equals} on null and throws. The reversed guard stops at the amount
 check and returns false. This alternative therefore depends on the input
 domain and was excluded from the seven mutants.
 
 \clearpage
 \subsection{Section B: Control Flow Graphs \& Basis Paths}
-The graphs follow revision \texttt{612ee62}. Each diamond represents one
-Boolean operand. A true OR operand or a false AND operand skips the rest
-of its expression. The outcome strings record only the checks that ran.
+The graphs show revision \texttt{612ee62}. Each diamond is one Boolean
+operand. A true operand in an OR expression, or a false operand in an AND
+expression, skips the remaining checks in that expression. The outcome
+strings show only the checks that ran.
 For each connected graph, $V(G)=E-N+2$, where $E$ counts edges and $N$
 counts nodes. We assume finite amounts and non-null status strings.
 
@@ -99,9 +98,9 @@ rejection. Other accounts reach the amount check.
   \end{tabular}
 \end{table}
 
-All three paths are independent. WB17 and WB18 cover zero and negative
-amounts on the same path. WB16 checks both the successful return and the
-increase in balance.
+These are the three independent paths. WB17 and WB18 both follow the
+non-positive amount path, while WB16 checks that a valid deposit returns
+true and increases the balance.
 
 \clearpage
 \subsubsection{\texttt{Account.withdraw}}
@@ -134,9 +133,10 @@ state and amount before comparing the withdrawal with available funds.
   \end{tabular}
 \end{table}
 
-All five paths form the basis. WB23 withdraws the full balance and leaves
-zero. WB24 attempts an overdraft and leaves the balance unchanged. This
-pair distinguishes the strict comparison at node 5 from the M4 boundary change.
+The five paths form the basis. WB23 withdraws the full balance, leaving
+zero. WB24 attempts to withdraw more than the balance and confirms that the
+balance stays unchanged. Together, these cases distinguish the original
+comparison at node 5 from mutant M4.
 
 \clearpage
 \subsubsection{\texttt{Account.transfer}}
@@ -172,7 +172,7 @@ amount checks. A null target stops the method before it reads the target status.
   \end{tabular}
 \end{table}
 
-All eight paths are independent. WB30 requests 1000.01 with 1500 available
+The eight paths are independent. WB30 requests 1000.01 when 1500 is available
 and a limit of 1000. WB31 requests 500.01 with only 500 available. These
 inputs isolate the two rejection checks. WB27 transfers exactly 1000 and
 checks that the balances change from 1500 and 50 to 500 and 1050.
@@ -211,7 +211,7 @@ amount and credit score. It ignores the balance argument.
   \end{tabular}
 \end{table}
 
-One basis is P8, P1, P2, P3, P4, P7 and P6. WB15 also covers P5 with
+The basis is P8, P1, P2, P3, P4, P7 and P6. WB15 also covers P5 with
 a suspended account, amount 100 and score 599. This route combines edges
 already in the basis. A suspended account that passes node 5 must have
 an amount at most 100, so it cannot exceed 500 at node 7. This rules out

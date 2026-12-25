@@ -1,11 +1,11 @@
 \section{Black-Box Testing, Task 1 \& Login Page}
 \label{sec:blackbox}
 
-This section derives test cases from the expected behaviour of the system, using Equivalence Partitioning (EP) and Boundary Value Analysis (BVA). It covers the account operations and the login page.
+We used Equivalence Partitioning (EP) and Boundary Value Analysis (BVA) to choose cases for the account operations and login page.
 
 \subsection{Task 1: JUnit Test Suite After Repair (\texttt{AccountTest})}
 
-\texttt{AccountTest} contains 19 tests: 7 for \texttt{deposit()}, 9 for \texttt{withdraw()} and 3 for \texttt{transfer()}. Each test starts from a fresh account. All 19 passed when run with JUnit~5.10.2 on OpenJDK~21. In the tables, a precondition such as ``Verified, 1000'' gives the account status and opening balance.
+\texttt{AccountTest} has 19 tests: 7 for \texttt{deposit()}, 9 for \texttt{withdraw()} and 3 for \texttt{transfer()}. Each test uses a fresh account. All 19 passed with JUnit~5.10.2 on OpenJDK~21. In the tables, ``Verified, 1000'' means the account starts Verified with a balance of 1000.
 
 \begin{table}[H]
     \centering\small
@@ -64,7 +64,7 @@ This section derives test cases from the expected behaviour of the system, using
 
 \subsubsection{Specification Checks (\texttt{AccountSpecDefectTest})}
 
-The specification states that Unverified accounts cannot deposit or withdraw. Two tests were written to expose violations of this rule. In the code tested here, \textbf{neither failure reproduces}: both methods now reject Unverified accounts, so both tests pass.
+The specification says Unverified accounts cannot deposit or withdraw. We added two checks for this rule. Both pass against the current code: each method rejects the operation.
 
 \begin{table}[H]
     \centering\small
@@ -84,7 +84,7 @@ The specification states that Unverified accounts cannot deposit or withdraw. Tw
 
 \subsubsection{Equivalence Partitions}
 
-Inputs are grouped into classes that the system is expected to treat alike, and at least one representative of each class is tested.
+We grouped inputs that should produce the same behavior and tested at least one value from each group.
 
 \begin{table}[H]
     \centering\small
@@ -130,15 +130,15 @@ Inputs are grouped into classes that the system is expected to treat alike, and 
     \end{tabular}
 \end{table}
 
-In BB19 the source balance is 5000, so the rejection is caused by the limit and not by insufficient funds.
+BB19 starts with 5000 in the source account. The transfer fails because it exceeds the limit, not because the account lacks funds.
 
 \clearpage\noindent\textbf{Supplementary boundaries.} On a balance of 0.30, \texttt{RevisionTest} rejects a deposit of $-0.01$ and withdrawals of $-0.01$ and 0. It accepts a withdrawal of 0.01, restores the cent and withdraws 0.10 then 0.20 to reach exactly zero. ST28--32 exercise account restrictions and nonfinite inputs. BB07 originally expected a credit to 1100. Its revised result follows the view-only rule.
 
 \subsection{UI Testing: Login \& Role Selection Page (\texttt{web/login.html})}
 
-\texttt{LoginPageTest} uses Selenium with headless Chrome. It defines 15 cases covering nine validation errors, four successful logins and two grouped negative tests. The expected rules are a Client ID in the form \texttt{ACC-XXXX}, a password of 4 to 8 alphanumeric characters, and a selected role.
+\texttt{LoginPageTest} runs in headless Chrome through Selenium. Its 15 cases cover nine validation errors, four successful logins and two grouped negative tests. A valid Client ID has the form \texttt{ACC-XXXX}; passwords must contain 4 to 8 letters or digits, and the user must select a role.
 
-All 15 cases passed. Login also checks the supplied credentials against a fixed role for each demo account.
+All 15 cases passed. Each demo account is also tied to a specific role, which login checks along with the credentials.
 
 \begin{table}[H]
     \centering\small

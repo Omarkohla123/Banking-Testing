@@ -1,12 +1,12 @@
 \section{Conclusion}
-The original account and validator tests covered every measured branch in those classes, yet five separate checks exposed violations of the written rules. Keeping those results made it possible to distinguish a change in the rules being tested from an accidental regression. For example, blocking a suspended deposit removed one failure from mutant M3 while four other cases still detected it.
+The original tests reached every measured branch in the account and validator classes. Even so, five separate checks found behavior that did not meet the written rules. We kept the baseline results beside the retest results so changes in expected behavior are visible. For example, once suspended deposits were blocked, BB07 no longer detected M3; four other cases still did.
 
-The final run passed 180 tests including the five specification checks, 36 state cases, 14 controller integration cases and 46 browser cases. Both mutation experiments killed all seven selected mutants. The credit replay showed why checking successful requests alone would have missed six defects in the permissive stub.
+The final run passed 180 tests, including five specification checks, 36 state cases, 14 controller integration cases and 46 browser cases. Both mutation runs detected all seven selected mutants. In the credit replay, six tests failed against the permissive stub, showing that tests for successful requests alone would not have caught its missing rules.
 
 \subsection{Limits of the evidence}
-Credentials and scores are classroom fixtures. The Java controller accepts an injectable score source and defaults to 700. The browser stores its own data locally and depends on browser support for Web Locks to serialize concurrent writes. Its role checks simulate access control. It has no trusted authentication server or durable audit service. The tests do not validate real identity documents, fee payments, external credit data or concurrent banking infrastructure.
+The credentials and scores are classroom fixtures. The Java controller accepts a score source and defaults to 700. The browser keeps data in local storage; concurrent writes are serialized only in browsers that support Web Locks. Its role checks are a simulation, with no trusted authentication server or durable audit service. The tests do not cover real identity documents, fee payments, external credit data or production banking infrastructure.
 
-The main remaining interpretation is whether a suspended account can receive money. This submission follows the view-only rule for all credits. A different interpretation would affect BB07, ST30, the UI controls, the incoming-transfer checks and M3's failure count.
+One requirement remains open to interpretation: whether a suspended account can receive money. We treated suspended accounts as view-only, so all credits are blocked. If incoming credits were allowed, BB07, ST30, the UI controls, incoming-transfer checks and M3's failure count would need to change.
 
 \subsection{Reproducing the evidence}
-Run \texttt{mvn clean test} from the project root. The two optional commands \texttt{python mutants/run.py} and \texttt{python docs/tdd/replay.py} isolate the intentional failures from regression testing. The repository README maps each command to its evidence.
+From the project root, run \texttt{mvn clean test}. To repeat the mutation run or credit replay separately, use \texttt{python mutants/run.py} and \texttt{python docs/tdd/replay.py}. The README links each command to its results.

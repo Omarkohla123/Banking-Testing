@@ -1,6 +1,6 @@
 \section{Introduction}
 \label{sec:intro}
-We tested a banking prototype with a Java transaction model and three browser pages. \texttt{Account} handles balances and state transitions. \texttt{AccountService} stores accounts and daily totals. \texttt{ClientController} coordinates requests, and \texttt{TransactionProcessor} checks funded requests using the credit service. The browser simulates the same rules with local fixtures. A Selenium test passes a click to the Java controller and compares outcomes.
+We tested a banking prototype made up of a Java transaction model and three browser pages. The \texttt{Account} class manages balances and account states. \texttt{AccountService} stores accounts and daily transfer totals, while \texttt{ClientController} handles requests. \texttt{TransactionProcessor} checks whether an account can make a high-value transaction. The browser uses local test data to apply the same rules. For one integration check, Selenium sends a browser action to the Java controller and compares the results.
 
 \subsection{How to read the results}
 \begin{table}[H]\centering\small
@@ -12,15 +12,15 @@ Merged & Team snapshot 4c8398a & 162 default tests passed. Three additional vali
 Revised & Submitted sources & 180 tests passed, including all five specification checks and 46 browser tests. \\
 \bottomrule\end{tabular}
 \end{table}
-Each version has its own denominators. We retained the original graphs and mutation copies so that a later repair cannot erase a finding. In the case tables, Pass means that the observed values matched the stated expectations for every assertion in that case.
+The counts in the table come from different test runs, so they should not be compared as if they used the same test set. We kept the original control-flow graphs and mutant copies to preserve the baseline results after making repairs. In the case tables, Pass means every checked value matched its expected result.
 
 \subsection{Requirements and assumptions}
-We refer to \emph{Software Testing Term Project Guidelines, Fall 2026} as G and \emph{Term Project, Fall 2026} as T. Numbers denote PDF pages.
+We treated the project description as one source for the behavior tested in this report. The rules we applied are:
 \begin{itemize}[leftmargin=*,nosep]
-\item G2 and T8 describe Suspended as view-only. G1 specifically disables withdrawal and transfer. The T4 example still accepts deposits. We chose to block all balance changes, including incoming credits, while suspended.
-\item The G2 transition matrix and T9 appeal scenario take precedence over the simplified T2 picture. A violation suspends a Verified account. Admin events represent completed business checks such as identity review, a policy breach or payment of an appeal fee.
-\item G3--4 give inclusive score bounds of 300 and 850. Account status takes priority. Approval above 500 requires a score of at least 600 and does not waive balance or transfer limits. The demo caps balances at $10^{12}$ to preserve distinct cents across its public numeric interfaces.
+\item An Unverified account cannot make transactions while it awaits review. A Verified account can use the banking features, subject to the balance, transfer and credit rules below. A Suspended account is view-only, and a Closed account is permanently blocked. For this implementation, view-only means that no balance can change: deposits, withdrawals and transfers are all rejected, including incoming credits.
+\item The lifecycle starts at Unverified. Admin verification moves an account to Verified; rejection closes it. A policy violation moves a Verified account to Suspended. An appeal can restore a Suspended account to Verified after the required review and fee. Admin closure is allowed from Verified or Suspended, and Closed is terminal. Admin events in the demo represent completed business checks.
+\item Credit scores are integers from 300 through 850, inclusive. Account status is checked before the score. For a Verified account, requests up to \$500 are allowed when the amount is valid; requests above \$500 require a score of at least 600. Transfers are limited to \$1,000 per transaction and per day and must also meet the balance and status rules. The demo caps balances at $10^{12}$ so its numeric interfaces can represent cents reliably.
 \end{itemize}
 
 \subsection{Tools and assessment scope}
-We ran Maven 3.9.11 with JDK 21 targeting Java 17, JUnit 5.10.2, Mockito 5.25.0, JaCoCo 0.8.14, Selenium 4.21.0 and headless Chrome 159. T12 assigns 15\% jointly to black-box and white-box testing, 10\% to mutation testing, 15\% to UI testing, 20\% to state testing, 25\% to TDD and 15\% to documentation. The four mutation tasks carry 4, 6, 5 and 5 raw marks.
+The project was built with Maven 3.9.11 and JDK 21, targeting Java 17. The test tools were JUnit 5.10.2, Mockito 5.25.0, JaCoCo 0.8.14, Selenium 4.21.0 and headless Chrome 159. Under T12, black-box and white-box testing are worth 15\% together, mutation testing 10\%, UI testing 15\%, state testing 20\%, TDD 25\% and documentation 15\%. The four mutation tasks are worth 4, 6, 5 and 5 raw marks.

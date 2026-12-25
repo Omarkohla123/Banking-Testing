@@ -1,7 +1,7 @@
 \section{Mutation results and dashboard tests}
 \label{sec:mutation}
 \subsection{Tasks 3 and 4}
-We ran two independent experiments with \texttt{python mutants/run.py}. Each build used a clean Maven directory, one Account implementation and its matching 19-test suite. Both unchanged classes passed 19/19. Each mutant differs from its own baseline by one line. A failed assertion kills a mutant. Compilation failures, skipped tests and test errors invalidate the run.
+We ran two separate experiments with \texttt{python mutants/run.py}. For each run, we used a clean Maven directory, one version of \texttt{Account}, and its matching 19-test suite. Both unmodified versions passed all 19 tests. Each mutant changes one line from its baseline. A failed assertion counts as a kill; a compile error, skipped test or test error makes the run invalid.
 
 \begin{table}[H]\centering\small
 \caption{Killed mutants in both runs, failure counts and detecting cases.}
@@ -21,10 +21,10 @@ Table~\ref{tab:whitebox-inputs} gives a distinguishing input and the expected re
  S_{\rm original}=\frac{7}{7-0}\times100=100\% \qquad
  S_{\rm revised}=\frac{7}{7-0}\times100=100\%
 \]
-The score counts killed mutants. Multiple failed tests still contribute one kill. The change from five to four failures for M3 isolates the new BB07 policy. A suspended deposit now exits before the changed arithmetic. Both transfer tests still kill M3 because they inspect the destination balance. These scores describe only the seven selected changes. The complete method names appear in \texttt{docs/mutation\_runs.csv}.
+The score is the number of mutants killed. Several failures against one mutant still count as one kill. M3 went from five failing cases to four because BB07 now rejects a suspended deposit before reaching the changed arithmetic. Both transfer cases still detect M3 by checking the destination balance. These scores apply only to the seven mutants we selected. The full method names are listed in \texttt{docs/mutation\_runs.csv}.
 
 \subsection{Dashboard test design}
-We used fresh headless Chrome sessions and checked the visible result after each operation. A new tab shares account records while retaining a separate session. The cases use the accounts' last four digits. The default fixture starts 1001 at 1000 with a daily allowance of 1000, and 2001 at 500 with a credit score of 599.
+Each dashboard case ran in a fresh headless Chrome session, and we checked the result shown on screen. Tabs share account records but keep separate login sessions. The cases refer to accounts by their last four digits. By default, account 1001 starts with 1000 and a daily transfer allowance of 1000; account 2001 starts with 500 and a credit score of 599.
 \clearpage
 \begin{table}[H]\centering\small
 \caption{Dashboard cases in \texttt{DashboardPageTest}.}
@@ -54,7 +54,7 @@ D20 & Truncated JSON or empty accounts & Storage error, original data preserved 
 \end{table}
 \clearpage
 \subsection{UI defects and screenshots}
-The left images show the merged version at 4c8398a. The right images show the retest. The original unknown-ID input is also in \texttt{docs/ui/before}.
+The left image in each pair shows the merged version at 4c8398a; the right shows the retest. The original test with an unknown ID is also saved in \texttt{docs/ui/before}.
 \begin{figure}[H]\centering
 \includegraphics[width=.48\linewidth,height=.22\textheight,keepaspectratio]{../ui/before/login-output.png}\hfill
 \includegraphics[width=.48\linewidth,height=.22\textheight,keepaspectratio]{../ui/after/login.png}

@@ -1,19 +1,19 @@
 \section{State-Based Testing, Integration Testing \& Shared Web Layer}
 \label{sec:state}
 
-The state tests cover registration, individual transitions and complete journeys. The integration tests follow requests through the controller, service and accounts.
+The state tests check registration, individual transitions and full account journeys. The integration tests check how requests move through the controller, service and account objects.
 
 % ------------------------------------------------------------
 \subsection{Section D: State-Based Testing}
 
 \subsubsection{Account Lifecycle \& State Transition Matrix}
 
-In \texttt{src/main/java/banking/Account.java}, lifecycle transitions are resolved by a single private method, \texttt{resolveTargetStatus(String trigger)}, shared by \texttt{canTransition(String)} and \texttt{updateStatus(String)}. This removes duplicate switch logic and dead \texttt{default} branches. The implementation supports all Guidelines \S 3 triggers (\texttt{AdminVerify}, \texttt{AdminReject}, \texttt{Violation}, \texttt{AdminClose}, \texttt{Appeal}) as well as legacy starter-code aliases (\texttt{Verify}, \texttt{AdminAction}) for compatibility with the original test cases. \texttt{Closed} is strictly terminal: every trigger and operation is rejected.
+In \texttt{src/main/java/banking/Account.java}, the private method \texttt{resolveTargetStatus(String trigger)} decides an account's next state. Both \texttt{canTransition} and \texttt{updateStatus} call it, keeping the transition rules in one place. The method handles the project description's triggers (\texttt{AdminVerify}, \texttt{AdminReject}, \texttt{Violation}, \texttt{AdminClose} and \texttt{Appeal}) and the starter-code aliases (\texttt{Verify} and \texttt{AdminAction}) needed by the original tests. A Closed account cannot transition or perform an operation.
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{account_state_diagram.png}
-  \caption{Account lifecycle state diagram derived from Guidelines \S 3. Double border denotes the terminal \texttt{Closed} state.}
+  \caption{Account lifecycle state diagram based on the project description. Double border denotes the terminal \texttt{Closed} state.}
   \label{fig:state-diagram}
 \end{figure}
 
@@ -44,7 +44,7 @@ In \texttt{src/main/java/banking/Account.java}, lifecycle transitions are resolv
 
 \subsubsection{State-Based Test Suite (\texttt{ST01}--\texttt{ST36})}
 
-Boolean transition outcomes refer to \texttt{canTransition}. The void method \texttt{updateStatus} is checked by reading the resulting status. All 36 cases in \texttt{StateBasedTest} passed (\texttt{36 run, 0 failed, 0 errors}).
+For transition cases, the Boolean result comes from \texttt{canTransition}. For \texttt{updateStatus}, which returns nothing, we check the account's resulting status. All 36 \texttt{StateBasedTest} cases passed (\texttt{36 run, 0 failed, 0 errors}).
 
 {\footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -102,9 +102,18 @@ Boolean transition outcomes refer to \texttt{canTransition}. The void method \te
 % ------------------------------------------------------------
 \subsection{Integration Testing}
 
-IT01--11 use real objects. IT12--14 use Mockito to isolate delegation. The controller uses its injectable clock for the date and coordinates transfers on the shared service. The service stores decimal totals by source account and date. Two controllers using the same store cannot spend the same allowance twice. \texttt{RevisionTest} sends 800 twice against a funded source, observes one success and one rejection and verifies that 200 remains.
+IT01--11 use real objects; IT12--14 use Mockito to check delegation. The controller gets the date from an injectable clock and uses the shared service to process transfers. The service records each source account's daily total using decimal values. When two controllers share the service, they also share the same allowance. In \texttt{RevisionTest}, two requests for 800 against a funded account produce one success and one rejection, leaving 200 available.
 
-After lookup, the controller computes the remaining limit and checks credit for qualifying requests. The account credits the target before debiting the source. Only success updates the ledger. The message for a failed transfer due to amount, status, funds or limit is \texttt{Transfer failed: Check status, balance, or transfer limit (\$1,000.00)}.
+After finding both accounts, the controller checks the remaining daily limit and applies the credit rule when required. The source is debited only after the target accepts the credit. The service updates the ledger only when the transfer succeeds. Amount, status, funds and limit failures return \texttt{Transfer failed: Check status, balance, or transfer limit (\$1,000.00)}.
+
+Figure~\ref{fig:transfer-sequence} shows this request flow, including the cases where the transfer stops before either balance changes.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=.95\textwidth,height=.43\textheight,keepaspectratio]{transfer_sequence_diagram.png}
+  \caption{Transfer request flow through the controller and account objects.}
+  \label{fig:transfer-sequence}
+\end{figure}
 
 {\footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -140,7 +149,16 @@ After lookup, the controller computes the remaining limit and checks credit for 
 % ------------------------------------------------------------
 
 \subsection{Shared browser data and integration}
-Each tab keeps its login in session storage. All three pages use \texttt{bank.js} and the same local storage snapshot for accounts, totals, statements and admin events. A transfer creates a row for each party with that party's new balance. Updates use Web Locks where available. A storage event refreshes other tabs. Malformed records produce a visible error and are preserved.
+Each tab stores its login in session storage. The three pages share \texttt{bank.js} and a local storage snapshot containing accounts, totals, statements and admin events. A transfer adds one statement row for each account, showing that account's new balance. Where supported, Web Locks serialize updates; storage events refresh the other tabs. If stored data is malformed, the page shows an error and leaves the data in place.
 
-The browser adapter captures a deposit click for ACC-1001 and sends the account and amount 25.25 to a Java controller with the same starting balance of 1000. Both implementations produced a success notification and a balance of 1025.25. This is a simulated integration test. The browser does not run a Java server.
+Figure~\ref{fig:shared-web-architecture} shows how the three pages use the shared browser store and its local data.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=.95\textwidth,height=.43\textheight,keepaspectratio]{shared_web_architecture.png}
+  \caption{Browser pages, shared logic and local storage used by the web application.}
+  \label{fig:shared-web-architecture}
+\end{figure}
+
+For the browser-to-Java check, the adapter captured a deposit of 25.25 for ACC-1001 and passed it to a Java controller. Both sides started at 1000 and reported success with a final balance of 1025.25. This test compares the two implementations; the browser does not connect to a running Java server.
 \input{sections/coverage}

@@ -1,8 +1,8 @@
 \clearpage
 \subsection{After the repairs}
-The following graphs count each short-circuit operand separately. We group straight-line assignments with the next node and use a common exit. Each call is one operation here. The separate money helper has three conditions (finite, bounded, cent precision) and complexity four. The credit decision now lives in the service tested in Section~\ref{sec:credit}.
+These graphs count each short-circuit operand as a separate condition. Straight-line assignments are grouped with the next node, and each graph has one exit. Each method call counts as one operation. The money helper has three checks (finite value, supported range and cent precision), giving it a complexity of four. Credit decisions are handled by the service described in Section~\ref{sec:credit}.
 
-Each row below identifies the first true rejection condition. Every earlier condition is false. The last row takes every false edge. Each successive path introduces an edge, giving a basis of $E-N+2$ independent paths. Revision cents and metrics refer to the \texttt{centsAndRegistration} and \texttt{scoreAndMetricsEdges} in \texttt{RevisionTest}.
+Each row shows a path through the method. For rejection paths, the listed condition is the first one that evaluates to true; all earlier conditions are false. The last row follows the false edge at every condition. The paths together form a basis of $E-N+2$ independent paths. ``Revision cents'' and ``Revision metrics'' refer to \texttt{centsAndRegistration} and \texttt{scoreAndMetricsEdges} in \texttt{RevisionTest}.
 \subsubsection{\texttt{deposit} after repair}
 \begin{figure}[H]\centering
 \begin{minipage}{.43\linewidth}\centering
@@ -21,7 +21,7 @@ D$'_{5}$ & \texttt{FFFF} & WB16 \\
 \end{minipage}
 \caption{Revised flow and basis paths for \texttt{deposit}.}
 \end{figure}
-Only Verified accounts can receive a credit. The new guards check precision and the balance after a deposit. In the original code the balance could exceed the supported range. The revised boundary test opens at the cap and attempts to add one cent.\clearpage
+Only Verified accounts can receive deposits. The revised method also checks decimal precision and rejects a deposit that would push the balance over the supported cap. The boundary test starts at the cap and tries to add one cent.\clearpage
 \subsubsection{\texttt{withdraw} after repair}
 \begin{figure}[H]\centering
 \begin{minipage}{.43\linewidth}\centering
@@ -58,7 +58,7 @@ P$'_{5}$ & \texttt{FFFF} & WB08 \\
 \end{minipage}
 \caption{Revised flow and basis paths for \texttt{validateTransactionMetrics}.}
 \end{figure}
-We express the last comparison as rejection for excess amount. It represents the same two edges as the returned affordability check. The original and final complexities for deposit, withdrawal, transfer and validation respectively are $3,5,8,7$ and $5,5,10,5$. WB04, WB11, WB14 and WB15 use revised expectations. WB44--46 now run by default.
+The final comparison is written as a rejection check for an excessive amount. It has the same two edges as the affordability check that returns a result. For deposit, withdrawal, transfer and validation, the original complexities were $3,5,8,7$; after repair they are $5,5,10,5$. WB04, WB11, WB14 and WB15 now expect the corrected behavior, and WB44--46 run in the default suite.
 
 \clearpage
 \subsubsection{\texttt{transfer} after repair}
@@ -84,10 +84,10 @@ T$'_{10}$ & \texttt{FFFFFFFFF} & WB27 \\
 \end{minipage}
 \caption{Revised flow and basis paths for \texttt{transfer}.}
 \end{figure}
-A transfer checks the destination before debiting the source. A failed credit therefore leaves the source intact. ST32 supplies separate nonfinite, alias and invalid-input cases. A rejected credit also covers a full destination account in \texttt{RevisionTest}. The controller supplies the remaining daily allowance.
+The transfer checks whether the destination can accept the money before debiting the source. If the credit fails, the source balance stays unchanged. ST32 covers nonfinite values, aliases and invalid inputs. \texttt{RevisionTest} also checks a transfer to an account already at its balance cap. The controller passes the remaining daily allowance to the account.
 
 \subsubsection{Comparing like-for-like test groups}
-We repeated the original groups in isolated builds with the white-box replay script (\texttt{replay.py}). The 62 cases retain the same inputs. BB07, WB04, WB11, WB14 and WB15 now expect the corrected behavior. We kept the five separate specification checks under the same requirements.
+We reran the original test groups in isolated builds using the white-box replay script (\texttt{replay.py}). The 62 cases use the same inputs as before. BB07, WB04, WB11, WB14 and WB15 have updated expected results to match the written rules. The five specification checks use the same requirements in both runs.
 
 \begin{table}[H]\centering\small
 \caption{Matched test groups and the effect of additional regression cases.}
@@ -99,4 +99,4 @@ Account branches & 37/37 & 51/83 & 83/83 \\
 Validator branches & 12/12 & 5/8 & 8/8 \\
 \bottomrule\end{tabular}
 \end{table}
-The expanded state and precision guards need additional data. The original input group alone misses 32 revised Account branches and three validator branches. The added cases exercise those paths. Separating these measurements prevents a larger test suite from hiding lost coverage in the smaller group.
+The revised state and precision checks require cases that were not in the original group. By itself, that group misses 32 Account branches and three validator branches in the revised code. The added tests cover those paths. Reporting the original group separately makes it clear where the extra coverage comes from.
