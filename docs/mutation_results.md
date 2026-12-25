@@ -1,30 +1,29 @@
 # Member 3 — Tasks 3 & 4: Mutation Testing Results
 
-> **Note:** Run Member 1's `AccountTest` ONLY (`-Dtest=AccountTest`). Do **not** include `AccountSpecDefectTest`, which is reserved for spec-defect reporting.
-> Update the **Original result**, **Mutant result**, and **Outcome** columns after running against Member 2's mutant files (M1–M7).
+> **Suite used:** `AccountTest` (`mvn clean test -Dtest=AccountTest`, 19 tests). `AccountSpecDefectTest` was excluded as instructed.
 
 ## Task 3: Mutant Kill Table
 
-| Mutant | Change (from Team Work Plan p.3) | Test input / catching test | Original result | Mutant result | Outcome |
+| Mutant | Change | Catching test(s) | Original result | Mutant result | Outcome |
 | --- | --- | --- | --- | --- | --- |
-| M1 | `amount <= 0` → `amount < 0` in `deposit()` | `zeroDeposit()` (`deposit(0)`) | _Pending run_ | _Pending run_ | _Pending_ |
-| M2 | Remove `Closed` check in `deposit()` | `depositToClosed()` (`closed.deposit(100)`) | _Pending run_ | _Pending run_ | _Pending_ |
-| M3 | `balance += amount` → `balance -= amount` in `deposit()` | `validDeposit()` (`deposit(200)`) | _Pending run_ | _Pending run_ | _Pending_ |
-| M4 | `amount > balance` → `amount >= balance` in `withdraw()` | `withdrawEqualToBalance()` (`withdraw(1000)`) | _Pending run_ | _Pending run_ | _Pending_ |
-| M5 | Remove `Suspended` check in `withdraw()` | `withdrawFromSuspended()` (`suspended.withdraw(100)`) | _Pending run_ | _Pending run_ | _Pending_ |
-| M6 | `balance -= amount` → `balance += amount` in `withdraw()` | `validWithdraw()` (`withdraw(300)`) | _Pending run_ | _Pending run_ | _Pending_ |
-| M7 | Remove `amount <= 0` check in `withdraw()` | `withdrawZero()` / `withdrawNegative()` | _Pending run_ | _Pending run_ | _Pending_ |
+| M1 | `amount <= 0` → `amount < 0` in `deposit()` | `zeroDeposit` | 19/19 passed | 18/19 passed, 1 failed (`zeroDeposit`) | **Killed** |
+| M2 | Remove `Closed` check in `deposit()` | `depositToClosed` | 19/19 passed | 18/19 passed, 1 failed (`depositToClosed`) | **Killed** |
+| M3 | `balance += amount` → `balance -= amount` in `deposit()` | `validDeposit`, `smallestPositiveDeposit`, `depositToSuspendedIsAllowedByCode`, `transferEqualToLimit`, `transferJustUnderLimit` | 19/19 passed | 14/19 passed, 5 failed | **Killed** |
+| M4 | `amount > balance` → `amount >= balance` in `withdraw()` | `withdrawEqualToBalance` | 19/19 passed | 18/19 passed, 1 failed (`withdrawEqualToBalance`) | **Killed** |
+| M5 | Remove `Suspended` check in `withdraw()` | `withdrawFromSuspended` | 19/19 passed | 18/19 passed, 1 failed (`withdrawFromSuspended`) | **Killed** |
+| M6 | `balance -= amount` → `balance += amount` in `withdraw()` | `validWithdraw`, `withdrawEqualToBalance`, `withdrawJustUnderBalance` | 19/19 passed | 16/19 passed, 3 failed | **Killed** |
+| M7 | Remove `amount <= 0` check in `withdraw()` | `withdrawZero`, `withdrawNegative` | 19/19 passed | 17/19 passed, 2 failed (`withdrawZero`, `withdrawNegative`) | **Killed** |
 
 ## Task 4: Mutation Score
 
-Formula:
-
 ```text
 Mutation Score = 100 × Killed / (Total − Equivalent)
+               = 100 × 7 / (7 − 0)
+               = 100%
 ```
 
 - **Total mutants:** 7
-- **Equivalent mutants:** _0 (update if applicable, with justification)_
-- **Killed mutants:** _Pending run_
-- **Survived mutants:** _Pending run (if any survive, notify Member 1 to add a test and rerun)_
-- **Mutation Score:** _Pending run_
+- **Equivalent mutants:** 0
+- **Killed mutants:** 7
+- **Survived mutants:** 0
+- **Mutation Score:** **100%**
