@@ -1,6 +1,25 @@
 \section{Combined defect register}
 \label{sec:defects}
 We checked the account and validator findings against the original version, and the web and integration findings against the merged version. The final column lists tests that pass against the submitted code.
+
+\subsection{Defects in the TA starter code}
+We reran the same 62 coverage cases against the starter and revised sources; both runs passed. The separate five requirement checks failed on the starter and passed after repair. The suspended-deposit case needs separate explanation: the starter test expected that deposit to succeed, so it passed while contradicting the view-only rule.
+
+\begin{table}[H]\centering\small
+\caption{Starter-code behavior, baseline evidence and repaired result.}
+\label{tab:starter-defects}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{6.0cm}>{\raggedright\arraybackslash}p{6.0cm}@{}}
+\toprule
+Area & TA starter behavior and evidence & Repaired result \\\midrule
+Unverified accounts & \texttt{deposit} and \texttt{withdraw} accepted an Unverified account. Requirement checks SD01--02 failed on the starter. & Both methods now require Verified. SD01--02 pass; ST28 also checks transfers from and to Unverified accounts. \\
+Suspended deposits & The starter accepted a deposit to a Suspended account. Its original account test expected the balance to rise to 1100, so that case passed despite the view-only requirement. & BB07 now expects rejection and an unchanged balance. The same rule is checked in ST30 and in the dashboard cases. \\
+Credit validator & A Suspended request of 100 passed, and scores 299 and 851 were accepted instead of raising a range error. WB44--46 failed against the starter. & The validator applies the state rule first and rejects out-of-range scores. WB44--46 pass. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Other changes, including the cumulative daily transfer limit and checks for nonfinite amounts and self-transfers, are covered by the revised integration and state suites. They were not among the five failures in the starter replay, so this report does not count them as failures from that run.
+
 \begin{table}[H]\centering\small
 \caption{Repaired defects and verification.}
 \begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{5.3cm}>{\raggedright\arraybackslash}p{7.2cm}@{}}
